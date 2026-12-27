@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kiryana Sathi">
+<meta name="description" content="Complete Kiryana shop ledger — sale, purchase, udhaar, stock, report, calculator">
+<title>Kiryana Sathi Pro</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  :root, html[data-theme="crystal"]{
+    --bg:#0b1020; --bg2:#111830;
+    --card:rgba(255,255,255,.06); --card2:rgba(255,255,255,.04);
+    --border:rgba(255,255,255,.12); --text:#e8ecf5; --muted:#8a94a8;
+    --accent:#4f8cff; --accent2:#7c5cff; --green:#22c55e; --red:#ef4444; --yellow:#f59e0b;
+    --glow:0 0 0 1px rgba(255,255,255,.06), 0 8px 30px rgba(0,0,0,.45);
+    --radius:16px;
+    --bg-grad:
+      radial-gradient(1200px 600px at 10% -10%, rgba(79,140,255,.25), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(124,92,255,.22), transparent 55%),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+    --card-sheen: linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);
+  }
+  html[data-theme="midnight"]{
+    --bg:#000000; --bg2:#05070d;
+    --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.03);
+    --border:rgba(255,255,255,.09); --text:#dfe6f2; --muted:#7c879b;
+    --accent:#3b82f6; --accent2:#6366f1; --green:#16a34a; --red:#dc2626; --yellow:#d97706;
+    --glow:0 0 0 1px rgba(255,255,255,.04), 0 6px 24px rgba(0,0,0,.7);
+    --radius:14px;
+    --bg-grad:
+      radial-gradient(1000px 500px at 50% -20%, rgba(59,130,246,.12), transparent 60%),
+      linear-gradient(180deg, #000, #05070d);
+    --card-sheen: linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);
+  }
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{margin:0;color:var(--text);padding-bottom:76px;min-height:100vh;background:var(--bg-grad);background-attachment:fixed}
+  header{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;backdrop-filter:blur(18px) saturate(160%);background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));border-bottom:1px solid var(--border);gap:8px;overflow:hidden}
+  .hdr-left{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;overflow:hidden}
+  header .brand{font-size:16px;font-weight:700;letter-spacing:.2px;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .brand .dot{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 12px var(--accent);flex-shrink:0}
+  .clock{font-size:11px;color:var(--muted);font-family:ui-monospace,monospace;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .clock b{color:var(--accent);font-weight:700}
+  .hdr-actions{display:flex;gap:6px;flex-shrink:0;align-items:center}
+  .icon-btn{width:44px;height:44px;min-width:44px;max-width:44px;padding:0;border-radius:12px;border:1px solid var(--border);cursor:pointer;background:var(--card);color:var(--text);font-size:16px;display:grid;place-items:center;backdrop-filter:blur(12px);transition:.2s;overflow:hidden;flex-shrink:0}
+  .icon-btn:hover{transform:translateY(-1px)}
+  .icon-btn.listening{background:var(--red);color:#fff;border-color:transparent;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  .lang-btn{font-size:11px;font-weight:800;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+  .theme-btn{font-size:17px}
+  .tabs{display:flex;gap:6px;padding:8px 10px;position:sticky;top:66px;z-index:29;overflow-x:auto;backdrop-filter:blur(18px);background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.01));border-bottom:1px solid var(--border)}
+  .tabs button{flex:1;min-width:68px;padding:9px 6px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:11px;cursor:pointer;white-space:nowrap;transition:.2s}
+  .tabs button.active{color:#fff;font-weight:600;border-color:var(--border);background:linear-gradient(135deg, rgba(79,140,255,.35), rgba(124,92,255,.35));box-shadow:0 6px 20px rgba(79,140,255,.25)}
+  .page{display:none;padding:14px}
+  .page.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--glow);backdrop-filter:blur(18px) saturate(160%)}
+  .card::before{content:"";display:block;height:1px;margin:-16px -16px 14px;background:var(--card-sheen)}
+  h3{margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:.3px;color:var(--muted);text-transform:uppercase}
+  input,select,button,textarea{font-size:15px;padding:11px;border-radius:12px;border:1px solid var(--border);width:100%;margin-bottom:10px;font-family:inherit;background:var(--card2);color:var(--text);outline:none;transition:.2s}
+  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,140,255,.18)}
+  input::placeholder{color:var(--muted)}
+  button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(79,140,255,.35)}
+  button.primary:active{transform:scale(.98)}
+  button.danger{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:none;cursor:pointer}
+  button.green{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;border:none;cursor:pointer}
+  button.warn{background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff;border:none;cursor:pointer}
+  button.wa{background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:none;cursor:pointer;font-weight:600}
+  button.blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;border:none;cursor:pointer;font-weight:600}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  .list-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;gap:10px}
+  .list-item:last-child{border-bottom:none}
+  .muted{color:var(--muted);font-size:12px}
+  .big{font-size:24px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .red{color:var(--red)}.green{color:var(--green)}
+  .calc-display{background:rgba(0,0,0,.45);color:#4ade80;font-size:24px;text-align:right;padding:14px;border-radius:12px;margin-bottom:10px;min-height:52px;overflow-x:auto;font-family:ui-monospace,monospace;border:1px solid var(--border);box-shadow:inset 0 0 20px rgba(74,222,128,.1)}
+  .calc-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .calc-btns button{margin:0;padding:16px 0;font-size:18px;background:var(--card);border:1px solid var(--border);cursor:pointer;color:var(--text)}
+  .calc-btns button:active{transform:scale(.95)}
+  .calc-btns button.op{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none}
+  .calc-btns button.eq{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;border:none}
+  .calc-btns button.clear{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:none}
+  nav.bottom{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;padding:6px 8px 10px;backdrop-filter:blur(18px);background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));border-top:1px solid var(--border)}
+  nav.bottom button{flex:1;padding:6px 2px;border:none;background:none;font-size:10px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px}
+  nav.bottom button .ic{font-size:19px}
+  nav.bottom button.active{color:var(--accent);font-weight:600;background:rgba(79,140,255,.12)}
+  .badge{background:var(--red);color:#fff;font-size:10px;padding:2px 6px;border-radius:10px;margin-left:6px;font-weight:700}
+  .toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.95);color:#fff;padding:11px 20px;border-radius:14px;font-size:14px;z-index:100;opacity:0;transition:.3s;pointer-events:none;border:1px solid var(--border);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .toast.show{opacity:1}
+  .voice-hint{background:rgba(245,158,11,.15);color:var(--yellow);padding:10px 14px;border-radius:12px;font-size:13px;margin-bottom:10px;display:none;border:1px solid rgba(245,158,11,.3)}
+  .voice-hint.show{display:block}
+  .low-stock{color:var(--red);font-weight:700}
+  .storage-warn{background:rgba(245,158,11,.18);color:var(--yellow);padding:8px;font-size:12px;text-align:center;border-bottom:1px solid var(--border)}
+  .alert-banner{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4);color:var(--red);padding:10px 14px;border-radius:12px;font-size:13px;margin-bottom:12px;display:none}
+  .alert-banner.show{display:block}
+  .chip{display:inline-block;padding:4px 10px;border-radius:12px;font-size:11px;margin:2px;background:rgba(79,140,255,.15);color:var(--accent);border:1px solid rgba(79,140,255,.3)}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .stat{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px}
+  .stat .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .stat .val{font-size:17px;font-weight:700;margin-top:4px}
+  .action-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .action-row button{flex:1;padding:11px;font-size:13px;min-width:100px}
+  .unit-badge{display:inline-block;font-size:10px;padding:2px 6px;border-radius:8px;background:rgba(79,140,255,.18);color:var(--accent);border:1px solid rgba(79,140,255,.3);margin-left:6px;font-weight:600}
+  .totals-bar{display:flex;gap:10px;margin-bottom:12px}
+  .totals-bar .tbox{flex:1;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+  .totals-bar .tbox .label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .totals-bar .tbox .val{font-size:16px;font-weight:700;margin-top:2px}
+  #splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg-grad);transition:opacity .6s ease, visibility .6s ease}
+  #splash.hide{opacity:0;visibility:hidden}
+  .splash-emoji{font-size:64px;margin-bottom:18px;animation:bounceIn .8s cubic-bezier(.2,1.4,.4,1) both, float 3s ease-in-out 1s infinite;filter:drop-shadow(0 0 20px rgba(79,140,255,.6))}
+  @keyframes bounceIn{0%{transform:scale(0) rotate(-30deg);opacity:0}60%{transform:scale(1.15) rotate(5deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .splash-name{font-size:32px;font-weight:800;letter-spacing:.5px;background:linear-gradient(135deg,var(--accent),var(--accent2),var(--green));background-size:200% 200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradientShift 3s ease infinite, reveal 1s ease .3s both;text-align:center;padding:0 20px}
+  @keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  @keyframes reveal{0%{opacity:0;transform:translateY(20px) scale(.9);letter-spacing:8px}100%{opacity:1;transform:none;letter-spacing:.5px}}
+  .splash-sub{margin-top:10px;font-size:13px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;animation:reveal 1s ease .8s both}
+  .splash-loader{margin-top:28px;width:120px;height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;animation:reveal 1s ease 1.2s both}
+  .splash-loader::after{content:"";display:block;height:100%;width:40%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));animation:load 1.2s ease-in-out infinite}
+  @keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-emoji">🛒</div>
+  <div class="splash-name" id="splashName">Kiryana Sathi Pro</div>
+  <div class="splash-sub" id="splashSub">Aap ka hisab kitab</div>
+  <div class="splash-loader"></div>
+</div>
+
+<header>
+  <div class="hdr-left">
+    <div class="brand"><span class="dot"></span><span id="hdrBrand">Kiryana Sathi Pro</span></div>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+  <div class="hdr-actions">
+    <button class="icon-btn theme-btn" id="themeBtn" title="Theme">💎</button>
+    <button class="icon-btn lang-btn" id="langBtn" title="Language">ROM</button>
+    <button class="icon-btn" id="micBtn" title="Voice">🎤</button>
+  </div>
+</header>
+
+<div id="storageWarn" class="storage-warn" style="display:none">Preview mode — data sirf session tak.</div>
+
+<div class="tabs">
+  <button class="active" data-tab="sale" data-i18n="tab_sale">Sale</button>
+  <button data-tab="purchase" data-i18n="tab_purchase">Purchase</button>
+  <button data-tab="udhaar" data-i18n="tab_udhaar">Udhaar</button>
+  <button data-tab="kharcha" data-i18n="tab_kharcha">Kharcha</button>
+  <button data-tab="stock" data-i18n="tab_stock">Stock</button>
+  <button data-tab="report" data-i18n="tab_report">Report</button>
+  <button data-tab="calc" data-i18n="tab_calc">Calc</button>
+</div>
+
+<div class="page active" id="page-sale">
+  <div class="alert-banner" id="saleStockAlert"></div>
+  <div class="voice-hint" id="voiceHint"></div>
+  <div class="totals-bar">
+    <div class="tbox"><div class="label" data-i18n="sale_rate_total">Sale Rate Total</div><div class="val green" id="saleRateTotal">Rs 0</div></div>
+    <div class="tbox"><div class="label" data-i18n="purchase_rate_total">Purchase Rate Total</div><div class="val red" id="purchaseRateTotal">Rs 0</div></div>
+  </div>
+  <div class="card">
+    <h3 data-i18n="today_sale">Aaj ki Sale</h3>
+    <div class="big" id="todaySale">Rs 0</div>
+    <div class="muted" id="todayCount">0 entries</div>
+    <div class="muted" id="todayProfit" style="margin-top:6px">Profit: Rs 0</div>
+  </div>
+  <div class="card">
+    <h3 data-i18n="new_sale">Nayi Sale Entry</h3>
+    <input id="saleItem" placeholder="Item ka naam" data-i18n-ph="item_name" list="itemSuggestions">
+    <datalist id="itemSuggestions"></datalist>
+    <div class="row">
+      <input id="saleQty" type="number" placeholder="Qty" data-i18n-ph="qty" value="1" step="any">
+      <select id="saleUnit">
+        <option value="kg">kg</option><option value="gram">gram</option><option value="litre">litre</option><option value="ml">ml</option>
+        <option value="piece">piece</option><option value="packet">packet</option><option value="dozen">dozen</option><option value="bottle">bottle</option>
+        <option value="box">box</option><option value="bag">bag</option>
+      </select>
+    </div>
+    <input id="saleRate" type="number" placeholder="Rate per unit (Rs)" data-i18n-ph="rate" step="any">
+    <div class="muted" id="salePurchaseHint"></div>
+    <div class="row">
+      <select id="salePay"><option value="cash" data-i18n="cash">Cash</option><option value="udhaar" data-i18n="udhaar">Udhaar</option></select>
+      <input id="saleCustomer" placeholder="Customer (udhaar)" data-i18n-ph="customer_udhaar">
+    </div>
+    <div class="muted" id="saleTotalPreview">Total: Rs 0</div>
+    <button class="primary" onclick="addSale()" data-i18n="sale_add">Sale Add Karein</button>
+  </div>
+  <div class="card"><h3 data-i18n="today_sale_list">Aaj ki Sale List</h3><div id="saleList"></div></div>
+</div>
+
+<div class="page" id="page-purchase">
+  <div class="totals-bar">
+    <div class="tbox"><div class="label" data-i18n="purchase_rate_total">Purchase Rate Total</div><div class="val red" id="purchaseRateTotal2">Rs 0</div></div>
+    <div class="tbox"><div class="label" data-i18n="sale_rate_total">Sale Rate Total</div><div class="val green" id="saleRateTotal2">Rs 0</div></div>
+  </div>
+  <div class="card">
+    <h3 data-i18n="today_purchase">Aaj ki Purchase</h3>
+    <div class="big" id="todayPurchase">Rs 0</div>
+    <div class="muted" id="todayPurchaseCount">0 entries</div>
+  </div>
+  <div class="card">
+    <h3 data-i18n="new_purchase">Nayi Purchase Entry</h3>
+    <input id="purItem" placeholder="Item ka naam" data-i18n-ph="item_name" list="purItemSuggestions">
+    <datalist id="purItemSuggestions"></datalist>
+    <div class="row">
+      <input id="purQty" type="number" placeholder="Qty" data-i18n-ph="qty" value="1" step="any">
+      <select id="purUnit">
+        <option value="kg">kg</option><option value="gram">gram</option><option value="litre">litre</option><option value="ml">ml</option>
+        <option value="piece">piece</option><option value="packet">packet</option><option value="dozen">dozen</option><option value="bottle">bottle</option>
+        <option value="box">box</option><option value="bag">bag</option>
+      </select>
+    </div>
+    <input id="purRate" type="number" placeholder="Purchase Rate per unit (Rs)" data-i18n-ph="purchase_rate" step="any">
+    <input id="purSupplier" placeholder="Supplier (optional)" data-i18n-ph="supplier">
+    <div class="muted" id="purTotalPreview">Total: Rs 0</div>
+    <button class="primary" onclick="addPurchase()" data-i18n="purchase_add">Purchase Add Karein</button>
+  </div>
+  <div class="card"><h3 data-i18n="purchase_list">Purchase List</h3><div id="purchaseList"></div></div>
+</div>
+
+<div class="page" id="page-udhaar">
+  <div class="card"><h3 data-i18n="total_udhaar">Total Udhaar</h3><div class="big red" id="totalUdhaar">Rs 0</div></div>
+  <div class="card">
+    <h3 data-i18n="new_udhaar">Naya Udhaar / Wapsi</h3>
+    <input id="udCustomer" placeholder="Customer ka naam" data-i18n-ph="customer_name">
+    <div class="row">
+      <input id="udAmount" type="number" placeholder="Amount" data-i18n-ph="amount">
+      <select id="udType"><option value="diya" data-i18n="ud_given">Udhaar Diya</option><option value="mila" data-i18n="ud_received">Wapis Mila</option></select>
+    </div>
+    <input id="udNote" placeholder="Note (optional)" data-i18n-ph="note_opt">
+    <button class="primary" onclick="addUdhaar()" data-i18n="save">Save Karein</button>
+  </div>
+  <div class="card"><h3 data-i18n="cust_balance">Customer-wise Balance</h3><div id="udhaarCustomers"></div></div>
+  <div class="card"><h3 data-i18n="udhaar_history">Udhaar History</h3><div id="udhaarList"></div></div>
+</div>
+
+<div class="page" id="page-kharcha">
+  <div class="card"><h3 data-i18n="today_kharcha">Aaj ka Kharcha</h3><div class="big red" id="todayKharcha">Rs 0</div></div>
+  <div class="card">
+    <h3 data-i18n="new_kharcha">Naya Kharcha</h3>
+    <input id="khDesc" placeholder="Tafseel" data-i18n-ph="detail">
+    <input id="khAmount" type="number" placeholder="Amount" data-i18n-ph="amount">
+    <button class="primary" onclick="addKharcha()" data-i18n="save">Save Karein</button>
+  </div>
+  <div class="card"><h3 data-i18n="kharcha_list">Kharcha List</h3><div id="kharchaList"></div></div>
+</div>
+
+<div class="page" id="page-stock">
+  <div class="alert-banner" id="stockAlertBanner"></div>
+  <div class="card">
+    <h3 data-i18n="new_item">Naya Item Add</h3>
+    <input id="stName" placeholder="Item ka naam" data-i18n-ph="item_name">
+    <div class="row">
+      <input id="stQty" type="number" placeholder="Stock Qty" data-i18n-ph="stock_qty" step="any">
+      <select id="stUnit">
+        <option value="kg">kg</option><option value="gram">gram</option><option value="litre">litre</option><option value="ml">ml</option>
+        <option value="piece">piece</option><option value="packet">packet</option><option value="dozen">dozen</option><option value="bottle">bottle</option>
+        <option value="box">box</option><option value="bag">bag</option>
+      </select>
+    </div>
+    <div class="row">
+      <input id="stPurchase" type="number" placeholder="Purchase Rate" data-i18n-ph="purchase_rate" step="any">
+      <input id="stSell" type="number" placeholder="Selling Rate" data-i18n-ph="selling_rate" step="any">
+    </div>
+    <input id="stMin" type="number" placeholder="Low stock alert (min qty)" data-i18n-ph="min_qty" value="5" step="any">
+    <button class="primary" onclick="addStock()" data-i18n="stock_add">Stock Add Karein</button>
+  </div>
+  <div class="card"><h3><span data-i18n="stock_list">Stock List</span> <span class="badge" id="lowStockCount" style="display:none">0</span></h3><div id="stockList"></div></div>
+</div>
+
+<div class="page" id="page-report">
+  <div class="card">
+    <h3 data-i18n="report_type">Report Type</h3>
+    <div class="row">
+      <select id="reportMode" onchange="renderReport()">
+        <option value="day" data-i18n="per_day">Per Day</option>
+        <option value="month" data-i18n="monthly">Monthly</option>
+      </select>
+      <input id="reportDate" type="date" onchange="renderReport()">
+    </div>
+    <input id="reportMonth" type="month" onchange="renderReport()" style="display:none">
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat"><div class="label" data-i18n="total_sale">Total Sale</div><div class="val green" id="rSale">Rs 0</div></div>
+    <div class="stat"><div class="label" data-i18n="cash_sale">Cash Sale</div><div class="val" id="rCash">Rs 0</div></div>
+    <div class="stat"><div class="label" data-i18n="udhaar_sale">Udhaar Sale</div><div class="val red" id="rUdhaarSale">Rs 0</div></div>
+    <div class="stat"><div class="label" data-i18n="kharcha_label">Kharcha</div><div class="val red" id="rKharcha">Rs 0</div></div>
+    <div class="stat"><div class="label" data-i18n="total_purchase">Purchase</div><div class="val" id="rPurchase">Rs 0</div></div>
+    <div class="stat"><div class="label" data-i18n="gross_profit">Gross Profit</div><div class="val green" id="rGrossProfit">Rs 0</div></div>
+  </div>
+
+  <div class="card">
+    <h3 data-i18n="net_label">Net (Sale − Kharcha)</h3>
+    <div class="big" id="rNet">Rs 0</div>
+    <div class="action-row">
+      <button class="wa" onclick="sendReportWA()" data-i18n="send_wa">📤 WhatsApp</button>
+      <button class="blue" onclick="downloadPDF()" data-i18n="pdf">📄 PDF</button>
+      <button class="green" onclick="downloadCSV()" data-i18n="csv">📊 CSV</button>
+      <button class="warn" onclick="showOnePageReport()" data-i18n="one_page">📋 One Page</button>
+    </div>
+  </div>
+
+  <div class="card"><h3 id="rDetailTitle" data-i18n="detail">Detail</h3><div id="rDaily"></div></div>
+
+  <div class="card">
+    <h3 data-i18n="backup">Backup / Restore</h3>
+    <button class="green" onclick="backupData()" data-i18n="backup_dl">Backup Download</button>
+    <input type="file" id="restoreFile" accept=".json" onchange="restoreData(event)">
+    <button class="danger" onclick="clearAll()" data-i18n="clear_all">Sab Data Delete</button>
+  </div>
+
+  <div class="card">
+    <h3>📁 Folder Save (Chrome/Edge only)</h3>
+    <p class="muted" style="margin:0 0 10px">Apne device par folder select karein — data usmein JSON file ke tor par save hoga. Mobile/desktop dono par.</p>
+    <button class="primary" onclick="connectFolder()">Folder Connect Karein</button>
+    <button class="green" onclick="saveToFolder()">Abhi Save Karein</button>
+    <button class="warn" onclick="loadFromFolder()">Folder Se Load Karein</button>
+    <div class="muted" id="folderStatus" style="margin-top:8px">Folder connected nahi</div>
+  </div>
+</div>
+
+<div class="page" id="page-calc">
+  <div class="card">
+    <div class="calc-display" id="calcDisplay">0</div>
+    <div class="calc-btns">
+      <button onclick="calcPress('7')">7</button><button onclick="calcPress('8')">8</button><button onclick="calcPress('9')">9</button><button class="op" onclick="calcPress('/')">÷</button>
+      <button onclick="calcPress('4')">4</button><button onclick="calcPress('5')">5</button><button onclick="calcPress('6')">6</button><button class="op" onclick="calcPress('*')">×</button>
+      <button onclick="calcPress('1')">1</button><button onclick="calcPress('2')">2</button><button onclick="calcPress('3')">3</button><button class="op" onclick="calcPress('-')">−</button>
+      <button onclick="calcPress('0')">0</button><button onclick="calcPress('.')">.</button><button class="op" onclick="calcPress('%')">%</button><button class="op" onclick="calcPress('+')">+</button>
+      <button class="clear" onclick="calcClear()">C</button><button onclick="calcBack()">⌫</button><button class="eq" style="grid-column:span 2" onclick="calcEquals()">=</button>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom">
+  <button class="active" data-tab="sale"><span class="ic">🏠</span><span data-i18n="tab_sale">Sale</span></button>
+  <button data-tab="purchase"><span class="ic">🛍️</span><span data-i18n="tab_purchase">Purchase</span></button>
+  <button data-tab="udhaar"><span class="ic">👤</span><span data-i18n="tab_udhaar">Udhaar</span></button>
+  <button data-tab="kharcha"><span class="ic">💸</span><span data-i18n="tab_kharcha">Kharcha</span></button>
+  <button data-tab="stock"><span class="ic">📦</span><span data-i18n="tab_stock">Stock</span></button>
+  <button data-tab="report"><span class="ic">📊</span><span data-i18n="tab_report">Report</span></button>
+  <button data-tab="calc"><span class="ic">🧮</span><span data-i18n="tab_calc">Calc</span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== STORAGE ====================
+let STORAGE_OK = true;
+const memStore = {};
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ STORAGE_OK=false; return memStore[k]||null; } }
+function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){ STORAGE_OK=false; memStore[k]=v; } }
+function safeParse(s,f){ try { return s ? JSON.parse(s) : f; } catch(e){ return f; } }
+
+const DB = {
+  sales: safeParse(lsGet('ks_sales'), []),
+  purchases: safeParse(lsGet('ks_purchases'), []),
+  udhaar: safeParse(lsGet('ks_udhaar'), []),
+  kharcha: safeParse(lsGet('ks_kharcha'), []),
+  stock: safeParse(lsGet('ks_stock'), [])
+};
+function save(){
+  lsSet('ks_sales', JSON.stringify(DB.sales));
+  lsSet('ks_purchases', JSON.stringify(DB.purchases));
+  lsSet('ks_udhaar', JSON.stringify(DB.udhaar));
+  lsSet('ks_kharcha', JSON.stringify(DB.kharcha));
+  lsSet('ks_stock', JSON.stringify(DB.stock));
+}
+if(!STORAGE_OK) document.getElementById('storageWarn').style.display='block';
+
+const today = () => new Date().toISOString().slice(0,10);
+const monthOf = d => (d||'').slice(0,7);
+const fmt = n => 'Rs ' + Number(n||0).toLocaleString('en-PK', {maximumFractionDigits:2});
+const uid = () => Date.now() + Math.floor(Math.random()*1000);
+
+// ==================== FOLDER SAVE (File System Access API) ====================
+let folderHandle = null;
+const FS_SUPPORTED = 'showDirectoryPicker' in window;
+
+function updateFolderStatus(){
+  const el = document.getElementById('folderStatus');
+  if(!el) return;
+  if(!FS_SUPPORTED){
+    el.textContent = '⚠️ Folder save is browser mein supported nahi (Chrome/Edge use karein)';
+    el.style.color = 'var(--yellow)';
+  } else if(folderHandle){
+    el.textContent = '✅ Folder connected: ' + folderHandle.name;
+    el.style.color = 'var(--green)';
+  } else {
+    el.textContent = 'Folder connected nahi';
+    el.style.color = 'var(--muted)';
+  }
+}
+
+async function connectFolder(){
+  if(!FS_SUPPORTED){ toast('Chrome/Edge use karein'); return; }
+  try {
+    folderHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+    updateFolderStatus();
+    toast('Folder connected: ' + folderHandle.name);
+    await saveToFolder();
+  } catch(e){
+    if(e.name !== 'AbortError') toast('Folder error: ' + e.message);
+  }
+}
+
+async function saveToFolder(){
+  if(!FS_SUPPORTED){ toast('Folder save supported nahi'); return; }
+  if(!folderHandle){ toast('Pehle folder connect karein'); return; }
+  try {
+    // Permission check
+    const perm = await folderHandle.queryPermission({ mode: 'readwrite' });
+    if(perm !== 'granted'){
+      const req = await folderHandle.requestPermission({ mode: 'readwrite' });
+      if(req !== 'granted'){ toast('Permission denied'); return; }
+    }
+    const fileHandle = await folderHandle.getFileHandle('kiryana-data.json', { create: true });
+    const writable = await fileHandle.createWritable();
+    await writable.write(JSON.stringify(DB, null, 2));
+    await writable.close();
+    toast('✅ Folder mein save ho gaya');
+  } catch(e){
+    toast('Save error: ' + e.message);
+  }
+}
+
+async function loadFromFolder(){
+  if(!FS_SUPPORTED){ toast('Folder load supported nahi'); return; }
+  if(!folderHandle){ toast('Pehle folder connect karein'); return; }
+  try {
+    const fileHandle = await folderHandle.getFileHandle('kiryana-data.json');
+    const file = await fileHandle.getFile();
+    const text = await file.text();
+    const d = JSON.parse(text);
+    DB.sales = d.sales || [];
+    DB.purchases = d.purchases || [];
+    DB.udhaar = d.udhaar || [];
+    DB.kharcha = d.kharcha || [];
+    DB.stock = d.stock || [];
+    save();
+    renderAll();
+    toast('✅ Folder se load ho gaya');
+  } catch(e){
+    toast('Load error: ' + e.message);
+  }
+}
+
+// Auto-save to folder after any DB change
+function autoSaveToFolder(){
+  if(folderHandle && FS_SUPPORTED){
+    saveToFolder().catch(()=>{});
+  }
+}
+
+// ==================== PROFIT HELPER ====================
+function calcProfit(s){
+  if(typeof s.profit === 'number' && !isNaN(s.profit)) return s.profit;
+  const pr = Number(s.purchaseRate) || 0;
+  const r = Number(s.rate) || 0;
+  const q = Number(s.qty) || 0;
+  return (r - pr) * q;
+}
+
+// ==================== LIVE CLOCK ====================
+function updateClock(){
+  try {
+    const now = new Date();
+    const time = now.toLocaleTimeString('en-PK', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true });
+    const date = now.toLocaleDateString('en-PK', { weekday:'short', day:'2-digit', month:'short', year:'numeric' });
+    const el = document.getElementById('clock');
+    if(el) el.innerHTML = `<b>${time}</b> · ${date}`;
+  } catch(e){}
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ==================== UNIT CONVERSION ====================
+const UNIT_TO_BASE = {
+  'kg': { base:'kg', factor:1 },
+  'gram': { base:'kg', factor:0.001 },
+  'litre': { base:'litre', factor:1 },
+  'ml': { base:'litre', factor:0.001 },
+  'piece': { base:'piece', factor:1 },
+  'dozen': { base:'piece', factor:12 },
+  'packet': { base:'piece', factor:1 },
+  'bottle': { base:'piece', factor:1 },
+  'box': { base:'piece', factor:1 },
+  'bag': { base:'piece', factor:1 }
+};
+function toBase(qty, unit){ const u = UNIT_TO_BASE[unit] || UNIT_TO_BASE.piece; return qty * u.factor; }
+function sameBase(u1, u2){ return (UNIT_TO_BASE[u1]?.base || 'piece') === (UNIT_TO_BASE[u2]?.base || 'piece'); }
+function convertQty(qty, fromUnit, toUnit){
+  if(!sameBase(fromUnit, toUnit)) return null;
+  const f1 = UNIT_TO_BASE[fromUnit]?.factor || 1;
+  const f2 = UNIT_TO_BASE[toUnit]?.factor || 1;
+  return qty * f1 / f2;
+}
+
+// ==================== THEME ====================
+const THEMES = ['crystal', 'midnight'];
+let THEME = lsGet('ks_theme') || 'crystal';
+function applyTheme(t){
+  if(!THEMES.includes(t)) t = 'crystal';
+  THEME = t;
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeBtn').textContent = t === 'crystal' ? '💎' : '🌑';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', t === 'crystal' ? '#0b1020' : '#000000');
+  lsSet('ks_theme', t);
+}
+document.getElementById('themeBtn').addEventListener('click', ()=>{
+  const next = THEME === 'crystal' ? 'midnight' : 'crystal';
+  applyTheme(next);
+  toast(next === 'crystal' ? 'Crystal Dark' : 'Midnight Dark');
+});
+
+// ==================== i18n ====================
+const I18N = {
+  roman: {
+    tab_sale:'Sale', tab_purchase:'Purchase', tab_udhaar:'Udhaar', tab_kharcha:'Kharcha', tab_stock:'Stock', tab_report:'Report', tab_calc:'Calc',
+    today_sale:'Aaj ki Sale', new_sale:'Nayi Sale Entry', item_name:'Item ka naam', qty:'Qty', rate:'Rate per unit (Rs)',
+    cash:'Cash', udhaar:'Udhaar', customer_udhaar:'Customer (udhaar)', sale_add:'Sale Add Karein',
+    today_sale_list:'Aaj ki Sale List', total_udhaar:'Total Udhaar', new_udhaar:'Naya Udhaar / Wapsi',
+    customer_name:'Customer ka naam', amount:'Amount', ud_given:'Udhaar Diya', ud_received:'Wapis Mila',
+    note_opt:'Note (optional)', save:'Save Karein', cust_balance:'Customer-wise Balance', udhaar_history:'Udhaar History',
+    today_kharcha:'Aaj ka Kharcha', new_kharcha:'Naya Kharcha', detail:'Tafseel', kharcha_list:'Kharcha List',
+    new_item:'Naya Item Add', stock_qty:'Stock Qty', min_qty:'Low stock alert', stock_add:'Stock Add Karein',
+    stock_list:'Stock List', report_type:'Report Type', per_day:'Per Day', monthly:'Monthly',
+    total_sale:'Total Sale', cash_sale:'Cash Sale', udhaar_sale:'Udhaar Sale', kharcha_label:'Kharcha',
+    net_label:'Net (Sale − Kharcha)', send_wa:'📤 WhatsApp', copy:'📋 Copy', detail:'Tafseel',
+    backup:'Backup / Restore', backup_dl:'Backup Download', clear_all:'Sab Data Delete',
+    no_sale:'Aaj koi sale nahi', no_udhaar:'Koi udhaar nahi', no_record:'Koi record nahi', no_kharcha:'Koi kharcha nahi',
+    no_stock:'Koi stock nahi', no_month_sale:'Is month koi sale nahi', no_day_sale:'Is din koi sale nahi',
+    entries:'entries', low:'low', sale_added:'Sale add ho gayi', udhaar_saved:'Udhaar save', kharcha_saved:'Kharcha save',
+    stock_added:'Stock add', copied:'Copy ho gaya', backup_done:'Backup download', restored:'Restore ho gaya',
+    cleared:'Sab data delete', low_stock_alert:'⚠️ Low stock', splash_sub:'Aap ka hisab kitab',
+    hdr_default:'Kiryana Sathi Pro', confirm_clear:'Sab data delete karein?', confirm_del:'Delete?',
+    wa_open_fail:'WhatsApp open nahi hua', voice_err:'Voice error', prompt_shop:'Apni dukaan ka naam likhein:',
+    today_purchase:'Aaj ki Purchase', new_purchase:'Nayi Purchase Entry', purchase_rate:'Purchase Rate per unit',
+    supplier:'Supplier (optional)', purchase_add:'Purchase Add Karein', purchase_list:'Purchase List',
+    total_purchase:'Purchase', gross_profit:'Gross Profit', selling_rate:'Selling Rate',
+    pdf:'📄 PDF', csv:'📊 CSV', one_page:'📋 One Page', no_purchase:'Aaj koi purchase nahi',
+    purchase_saved:'Purchase save', profit_label:'Profit', report_ready:'Report ready',
+    sale_rate_total:'Sale Rate Total', purchase_rate_total:'Purchase Rate Total'
+  },
+  en: {
+    tab_sale:'Sale', tab_purchase:'Purchase', tab_udhaar:'Udhaar', tab_kharcha:'Expense', tab_stock:'Stock', tab_report:'Report', tab_calc:'Calc',
+    today_sale:"Today's Sale", new_sale:'New Sale Entry', item_name:'Item name', qty:'Qty', rate:'Rate per unit (Rs)',
+    cash:'Cash', udhaar:'Udhaar', customer_udhaar:'Customer (udhaar)', sale_add:'Add Sale',
+    today_sale_list:"Today's Sale List", total_udhaar:'Total Udhaar', new_udhaar:'New Udhaar / Return',
+    customer_name:'Customer name', amount:'Amount', ud_given:'Udhaar Given', ud_received:'Returned',
+    note_opt:'Note (optional)', save:'Save', cust_balance:'Customer-wise Balance', udhaar_history:'Udhaar History',
+    today_kharcha:"Today's Expense", new_kharcha:'New Expense', detail:'Detail', kharcha_list:'Expense List',
+    new_item:'Add New Item', stock_qty:'Stock Qty', min_qty:'Low stock alert', stock_add:'Add Stock',
+    stock_list:'Stock List', report_type:'Report Type', per_day:'Per Day', monthly:'Monthly',
+    total_sale:'Total Sale', cash_sale:'Cash Sale', udhaar_sale:'Udhaar Sale', kharcha_label:'Expense',
+    net_label:'Net (Sale − Expense)', send_wa:'📤 WhatsApp', copy:'📋 Copy', detail:'Detail',
+    backup:'Backup / Restore', backup_dl:'Backup Download', clear_all:'Delete All Data',
+    no_sale:'No sale today', no_udhaar:'No udhaar', no_record:'No record', no_kharcha:'No expense',
+    no_stock:'No stock', no_month_sale:'No sale this month', no_day_sale:'No sale this day',
+    entries:'entries', low:'low', sale_added:'Sale added', udhaar_saved:'Udhaar saved', kharcha_saved:'Expense saved',
+    stock_added:'Stock added', copied:'Copied', backup_done:'Backup downloaded', restored:'Restored',
+    cleared:'All data deleted', low_stock_alert:'⚠️ Low stock', splash_sub:'Your complete ledger',
+    hdr_default:'Kiryana Sathi Pro', confirm_clear:'Delete all data?', confirm_del:'Delete?',
+    wa_open_fail:'Could not open WhatsApp', voice_err:'Voice error', prompt_shop:'Enter shop name:',
+    today_purchase:"Today's Purchase", new_purchase:'New Purchase Entry', purchase_rate:'Purchase Rate per unit',
+    supplier:'Supplier (optional)', purchase_add:'Add Purchase', purchase_list:'Purchase List',
+    total_purchase:'Purchase', gross_profit:'Gross Profit', selling_rate:'Selling Rate',
+    pdf:'📄 PDF', csv:'📊 CSV', one_page:'📋 One Page', no_purchase:'No purchase today',
+    purchase_saved:'Purchase saved', profit_label:'Profit', report_ready:'Report ready',
+    sale_rate_total:'Sale Rate Total', purchase_rate_total:'Purchase Rate Total'
+  },
+  ur: {
+    tab_sale:'فروخت', tab_purchase:'خریداری', tab_udhaar:'ادھار', tab_kharcha:'خرچہ', tab_stock:'اسٹاک', tab_report:'رپورٹ', tab_calc:'کیلک',
+    today_sale:'آج کی فروخت', new_sale:'نئی فروخت', item_name:'آئٹم کا نام', qty:'مقدار', rate:'ریٹ فی یونٹ (روپے)',
+    cash:'نقد', udhaar:'ادھار', customer_udhaar:'گاہک (ادھار)', sale_add:'فروخت شامل کریں',
+    today_sale_list:'آج کی فروخت', total_udhaar:'کل ادھار', new_udhaar:'نیا ادھار / واپسی',
+    customer_name:'گاہک کا نام', amount:'رقم', ud_given:'ادھار دیا', ud_received:'واپس ملا',
+    note_opt:'نوٹ (اختیاری)', save:'محفوظ کریں', cust_balance:'گاہک کے مطابق بیلنس', udhaar_history:'ادھار کی تاریخ',
+    today_kharcha:'آج کا خرچہ', new_kharcha:'نیا خرچہ', detail:'تفصیل', kharcha_list:'خرچے کی فہرست',
+    new_item:'نیا آئٹم شامل کریں', stock_qty:'اسٹاک مقدار', min_qty:'کم اسٹاک الرٹ', stock_add:'اسٹاک شامل کریں',
+    stock_list:'اسٹاک فہرست', report_type:'رپورٹ کی قسم', per_day:'روزانہ', monthly:'ماہانہ',
+    total_sale:'کل فروخت', cash_sale:'نقد فروخت', udhaar_sale:'ادھار فروخت', kharcha_label:'خرچہ',
+    net_label:'خالص (فروخت − خرچہ)', send_wa:'📤 واٹس ایپ', copy:'📋 کاپی', detail:'تفصیل',
+    backup:'بیک اپ / بحالی', backup_dl:'بیک اپ ڈاؤن لوڈ', clear_all:'تمام ڈیٹا حذف کریں',
+    no_sale:'آج کوئی فروخت نہیں', no_udhaar:'کوئی ادھار نہیں', no_record:'کوئی ریکارڈ نہیں', no_kharcha:'کوئی خرچہ نہیں',
+    no_stock:'کوئی اسٹاک نہیں', no_month_sale:'اس ماہ کوئی فروخت نہیں', no_day_sale:'اس دن کوئی فروخت نہیں',
+    entries:'اندراج', low:'کم', sale_added:'فروخت شامل', udhaar_saved:'ادھار محفوظ', kharcha_saved:'خرچہ محفوظ',
+    stock_added:'اسٹاک شامل', copied:'کاپی ہو گیا', backup_done:'بیک اپ ڈاؤن لوڈ', restored:'بحال ہو گیا',
+    cleared:'تمام ڈیٹا حذف', low_stock_alert:'⚠️ کم اسٹاک', splash_sub:'آپ کا مکمل حساب کتاب',
+    hdr_default:'کریانا ساتھی پرو', confirm_clear:'تمام ڈیٹا حذف کریں؟', confirm_del:'حذف کریں؟',
+    wa_open_fail:'واٹس ایپ نہیں کھلا', voice_err:'وائس ایرر', prompt_shop:'اپنی دکان کا نام لکھیں:',
+    today_purchase:'آج کی خریداری', new_purchase:'نئی خریداری', purchase_rate:'خریداری ریٹ فی یونٹ',
+    supplier:'سپلائر (اختیاری)', purchase_add:'خریداری شامل کریں', purchase_list:'خریداری فہرست',
+    total_purchase:'خریداری', gross_profit:'مجموعی منافع', selling_rate:'فروخت ریٹ',
+    pdf:'📄 پی ڈی ایف', csv:'📊 سی ایس وی', one_page:'📋 ایک صفحہ', no_purchase:'آج کوئی خریداری نہیں',
+    purchase_saved:'خریداری محفوظ', profit_label:'منافع', report_ready:'رپورٹ تیار',
+    sale_rate_total:'فروخت ریٹ کل', purchase_rate_total:'خریداری ریٹ کل'
+  }
+};
+const LANGS = ['roman', 'en', 'ur'];
+let LANG = lsGet('ks_lang') || 'roman';
+function t(k){ return (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k; }
+function langLabel(l){ return l === 'roman' ? 'ROM' : l === 'en' ? 'EN' : 'اردو'; }
+function applyLang(){
+  document.documentElement.lang = LANG === 'ur' ? 'ur' : 'en';
+  document.documentElement.dir = LANG === 'ur' ? 'rtl' : 'ltr';
+  document.getElementById('langBtn').textContent = langLabel(LANG);
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ const k = el.getAttribute('data-i18n'); if(I18N[LANG][k]) el.textContent = I18N[LANG][k]; });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ const k = el.getAttribute('data-i18n-ph'); if(I18N[LANG][k]) el.setAttribute('placeholder', I18N[LANG][k]); });
+  const shopName = lsGet('ks_shop') || t('hdr_default');
+  document.getElementById('hdrBrand').textContent = shopName;
+  document.getElementById('splashName').textContent = shopName;
+  document.getElementById('splashSub').textContent = t('splash_sub');
+  renderAll();
+}
+document.getElementById('langBtn').addEventListener('click', ()=>{
+  const idx = LANGS.indexOf(LANG);
+  LANG = LANGS[(idx + 1) % LANGS.length];
+  lsSet('ks_lang', LANG);
+  applyLang();
+  toast('Language: ' + langLabel(LANG));
+});
+
+function getShopName(){ return lsGet('ks_shop') || ''; }
+function setShopName(n){ lsSet('ks_shop', n); }
+function askShopName(){
+  const name = prompt(t('prompt_shop'), getShopName() || '');
+  if(name && name.trim()){
+    setShopName(name.trim());
+    document.getElementById('hdrBrand').textContent = name.trim();
+    document.getElementById('splashName').textContent = name.trim();
+    toast(name.trim());
+  }
+}
+document.getElementById('hdrBrand').addEventListener('click', askShopName);
+document.getElementById('hdrBrand').style.cursor = 'pointer';
+
+let toastTimer;
+function toast(msg){
+  const el = document.getElementById('toast'); if(!el) return;
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove('show'), 2600);
+}
+
+function switchTab(tab){
+  try {
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    const page = document.getElementById('page-'+tab); if(page) page.classList.add('active');
+    document.querySelectorAll('.tabs button, nav.bottom button').forEach(b=>{ b.classList.toggle('active', b.dataset.tab === tab); });
+    if(tab==='report') renderReport();
+    if(tab==='stock') renderStock();
+    if(tab==='sale') renderSale();
+    if(tab==='purchase') renderPurchase();
+    if(tab==='udhaar') renderUdhaar();
+    if(tab==='kharcha') renderKharcha();
+  } catch(e){ console.error('Tab', e); }
+}
+document.querySelectorAll('[data-tab]').forEach(btn=>{ btn.addEventListener('click', ()=> switchTab(btn.dataset.tab)); });
+
+function renderRateTotals(){
+  try {
+    const saleTotal = DB.sales.reduce((a,b)=>a+(b.total||0), 0);
+    const purchaseTotal = DB.purchases.reduce((a,b)=>a+(b.total||0), 0);
+    ['saleRateTotal','saleRateTotal2'].forEach(id=>{ const el = document.getElementById(id); if(el) el.textContent = fmt(saleTotal); });
+    ['purchaseRateTotal','purchaseRateTotal2'].forEach(id=>{ const el = document.getElementById(id); if(el) el.textContent = fmt(purchaseTotal); });
+  } catch(e){ console.error('renderRateTotals', e); }
+}
+
+function salePreview(){
+  const q = +document.getElementById('saleQty').value || 0;
+  const r = +document.getElementById('saleRate').value || 0;
+  const unit = document.getElementById('saleUnit').value;
+  document.getElementById('saleTotalPreview').textContent = 'Total: ' + fmt(q*r) + ' (' + q + ' ' + unit + ')';
+  const itemName = document.getElementById('saleItem').value.trim().toLowerCase();
+  const stockItem = DB.stock.find(s => s.name.toLowerCase() === itemName);
+  const hint = document.getElementById('salePurchaseHint');
+  if(stockItem){
+    if(UNIT_TO_BASE[stockItem.unit]) document.getElementById('saleUnit').value = stockItem.unit;
+    let purRate = stockItem.purchase || 0;
+    if(!sameBase(unit, stockItem.unit)){
+      hint.textContent = `⚠️ Unit mismatch: stock ${stockItem.unit}, sale ${unit}`;
+      hint.style.color = 'var(--red)';
+    } else {
+      const converted = convertQty(purRate, stockItem.unit, unit);
+      if(converted !== null && r > 0){
+        const profit = (r - converted) * q;
+        hint.textContent = `Purchase: ${fmt(converted)}/${unit} · Profit: ${fmt(profit)}`;
+        hint.style.color = 'var(--muted)';
+      } else hint.textContent = '';
+    }
+  } else hint.textContent = '';
+}
+['saleQty','saleRate','saleItem','saleUnit'].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('input', salePreview);
+  if(el && el.tagName==='SELECT') el.addEventListener('change', salePreview);
+});
+
+function addSale(){
+  try {
+    const item = document.getElementById('saleItem').value.trim();
+    const qty = +document.getElementById('saleQty').value;
+    const unit = document.getElementById('saleUnit').value;
+    const rate = +document.getElementById('saleRate').value;
+    const pay = document.getElementById('salePay').value;
+    const customer = document.getElementById('saleCustomer').value.trim();
+    if(!item || !qty || !rate) return toast('Item, qty, rate required');
+    if(pay==='udhaar' && !customer) return toast('Customer required');
+    const total = qty * rate;
+    const stockItem = DB.stock.find(s => s.name.toLowerCase() === item.toLowerCase());
+    let purchaseRate = 0;
+    if(stockItem){
+      if(!sameBase(unit, stockItem.unit)){
+        return toast(`Unit mismatch: stock ${stockItem.unit} vs ${unit}`);
+      }
+      const converted = convertQty(stockItem.purchase || 0, stockItem.unit, unit);
+      purchaseRate = converted || 0;
+    }
+    const profit = Number(((rate - purchaseRate) * qty).toFixed(2));
+    DB.sales.push({ id: uid(), date: today(), item, qty, unit, rate, purchaseRate, profit, total, pay, customer });
+    if(pay==='udhaar'){
+      DB.udhaar.push({ id: uid(), date: today(), customer, amount: total, type: 'diya', note: 'Sale: '+item });
+    }
+    if(stockItem){
+      const deductQty = convertQty(qty, unit, stockItem.unit) || qty;
+      stockItem.qty = Math.max(0, stockItem.qty - deductQty);
+      if(stockItem.qty <= stockItem.min) toast(`${t('low_stock_alert')}: ${stockItem.name} (${stockItem.qty} ${stockItem.unit})`);
+    }
+    save();
+    autoSaveToFolder();
+    document.getElementById('saleItem').value = '';
+    document.getElementById('saleQty').value = 1;
+    document.getElementById('saleRate').value = '';
+    document.getElementById('saleCustomer').value = '';
+    salePreview();
+    renderSale(); renderUdhaar(); renderStock(); renderStockAlert(); renderRateTotals();
+    toast(t('sale_added') + ': ' + fmt(total));
+  } catch(e){ console.error(e); toast('Sale error'); }
+}
+
+function renderSale(){
+  try {
+    const day = DB.sales.filter(s => s.date === today());
+    const total = day.reduce((a,b)=>a+b.total, 0);
+    const profit = day.reduce((a,b)=>a+calcProfit(b), 0);
+    document.getElementById('todaySale').textContent = fmt(total);
+    document.getElementById('todayCount').textContent = day.length + ' ' + t('entries');
+    document.getElementById('todayProfit').textContent = t('profit_label') + ': ' + fmt(profit);
+    document.getElementById('saleList').innerHTML = day.length
+      ? day.slice().reverse().map(s=>`<div class="list-item"><span>${s.item} <span class="muted">(${s.qty} ${s.unit||''} × ${s.rate})</span></span><span class="${s.pay==='udhaar'?'red':'green'}">${fmt(s.total)} ${s.pay==='udhaar'?'📝':''}</span></div>`).join('')
+      : '<div class="muted">'+t('no_sale')+'</div>';
+    const names = [...new Set(DB.sales.map(s=>s.item))].slice(-30);
+    document.getElementById('itemSuggestions').innerHTML = names.map(n=>`<option value="${n}">`).join('');
+    renderStockAlert();
+    renderRateTotals();
+  } catch(e){ console.error('renderSale', e); }
+}
+
+function renderStockAlert(){
+  const low = DB.stock.filter(s => s.qty <= s.min);
+  const el = document.getElementById('saleStockAlert');
+  if(el){
+    if(low.length){ el.innerHTML = t('low_stock_alert') + ': ' + low.map(s=>`<span class="chip" style="background:rgba(239,68,68,.2);color:var(--red)">${s.name} (${s.qty} ${s.unit||''})</span>`).join(' '); el.classList.add('show'); }
+    else el.classList.remove('show');
+  }
+  const banner = document.getElementById('stockAlertBanner');
+  if(banner){
+    if(low.length){ banner.innerHTML = t('low_stock_alert') + ': ' + low.map(s=>`${s.name} (${s.qty} ${s.unit||''})`).join(', '); banner.classList.add('show'); }
+    else banner.classList.remove('show');
+  }
+}
+
+function purPreview(){
+  const q = +document.getElementById('purQty').value || 0;
+  const r = +document.getElementById('purRate').value || 0;
+  const unit = document.getElementById('purUnit').value;
+  document.getElementById('purTotalPreview').textContent = 'Total: ' + fmt(q*r) + ' (' + q + ' ' + unit + ')';
+}
+['purQty','purRate','purUnit'].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('input', purPreview);
+  if(el && el.tagName==='SELECT') el.addEventListener('change', purPreview);
+});
+
+function addPurchase(){
+  try {
+    const item = document.getElementById('purItem').value.trim();
+    const qty = +document.getElementById('purQty').value;
+    const unit = document.getElementById('purUnit').value;
+    const rate = +document.getElementById('purRate').value;
+    const supplier = document.getElementById('purSupplier').value.trim();
+    if(!item || !qty || !rate) return toast('Item, qty, rate required');
+    const total = qty * rate;
+    DB.purchases.push({ id: uid(), date: today(), item, qty, unit, rate, total, supplier });
+    const stockItem = DB.stock.find(s => s.name.toLowerCase() === item.toLowerCase());
+    if(stockItem){
+      if(!sameBase(unit, stockItem.unit)){
+        return toast(`Unit mismatch: stock ${stockItem.unit} vs ${unit}`);
+      }
+      const addQty = convertQty(qty, unit, stockItem.unit) || qty;
+      stockItem.qty += addQty;
+      const converted = convertQty(rate, unit, stockItem.unit);
+      if(converted !== null) stockItem.purchase = converted;
+    } else {
+      DB.stock.push({ id: uid(), name: item, qty, unit, purchase: rate, sell: 0, min: 5 });
+    }
+    save();
+    autoSaveToFolder();
+    document.getElementById('purItem').value = '';
+    document.getElementById('purQty').value = 1;
+    document.getElementById('purRate').value = '';
+    document.getElementById('purSupplier').value = '';
+    purPreview();
+    renderPurchase(); renderStock(); renderRateTotals();
+    toast(t('purchase_saved') + ': ' + fmt(total));
+  } catch(e){ console.error(e); toast('Purchase error'); }
+}
+
+function renderPurchase(){
+  try {
+    const day = DB.purchases.filter(p => p.date === today());
+    document.getElementById('todayPurchase').textContent = fmt(day.reduce((a,b)=>a+b.total,0));
+    document.getElementById('todayPurchaseCount').textContent = day.length + ' ' + t('entries');
+    document.getElementById('purchaseList').innerHTML = day.length
+      ? day.slice().reverse().map(p=>`<div class="list-item"><span>${p.item} <span class="muted">(${p.qty} ${p.unit||''} × ${p.rate})</span></span><span class="red">${fmt(p.total)}</span></div>`).join('')
+      : '<div class="muted">'+t('no_purchase')+'</div>';
+    const names = [...new Set(DB.purchases.map(p=>p.item))].slice(-30);
+    document.getElementById('purItemSuggestions').innerHTML = names.map(n=>`<option value="${n}">`).join('');
+    renderRateTotals();
+  } catch(e){ console.error('renderPurchase', e); }
+}
+
+function addUdhaar(){
+  try {
+    const customer = document.getElementById('udCustomer').value.trim();
+    const amount = +document.getElementById('udAmount').value;
+    const type = document.getElementById('udType').value;
+    const note = document.getElementById('udNote').value.trim();
+    if(!customer || !amount) return toast('Customer + amount required');
+    DB.udhaar.push({ id: uid(), date: today(), customer, amount, type, note });
+    save();
+    autoSaveToFolder();
+    document.getElementById('udCustomer').value = '';
+    document.getElementById('udAmount').value = '';
+    document.getElementById('udNote').value = '';
+    renderUdhaar();
+    toast(t('udhaar_saved'));
+  } catch(e){ console.error(e); toast('Udhaar error'); }
+}
+
+function renderUdhaar(){
+  try {
+    const balances = {};
+    DB.udhaar.forEach(u=>{ balances[u.customer] = (balances[u.customer]||0) + (u.type==='diya' ? u.amount : -u.amount); });
+    const total = Object.values(balances).reduce((a,b)=>a+Math.max(0,b), 0);
+    document.getElementById('totalUdhaar').textContent = fmt(total);
+    document.getElementById('udhaarCustomers').innerHTML = Object.entries(balances).length
+      ? Object.entries(balances).map(([c,b])=>`
+        <div class="list-item">
+          <span>${c}</span>
+          <span class="${b>0?'red':'green'}">${fmt(Math.abs(b))} ${b>0?'📝':'✅'}
+            ${b>0?`<button class="wa" style="width:auto;padding:4px 10px;font-size:11px;margin:0 0 0 8px;border-radius:8px" onclick="waReminder('${c}',${b})">WA</button>`:''}
+          </span>
+        </div>`).join('')
+      : '<div class="muted">'+t('no_udhaar')+'</div>';
+    document.getElementById('udhaarList').innerHTML = DB.udhaar.length
+      ? DB.udhaar.slice().reverse().slice(0,30).map(u=>`<div class="list-item"><span>${u.customer} <span class="muted">${u.date}</span></span><span class="${u.type==='diya'?'red':'green'}">${u.type==='diya'?'+':'−'}${fmt(u.amount)}</span></div>`).join('')
+      : '<div class="muted">'+t('no_record')+'</div>';
+  } catch(e){ console.error('renderUdhaar', e); }
+}
+
+function waReminder(customer, amount){
+  try {
+    const msg = `Assalam-o-Alaikum ${customer}, aap ka udhaar ${fmt(amount)} baqi hai. Meherbani kar ke jald ada karein. Shukriya! — ${getShopName() || 'Kiryana Sathi Pro'}`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  } catch(e){ toast(t('wa_open_fail')); }
+}
+
+function addKharcha(){
+  try {
+    const desc = document.getElementById('khDesc').value.trim();
+    const amount = +document.getElementById('khAmount').value;
+    if(!desc || !amount) return toast('Detail + amount required');
+    DB.kharcha.push({ id: uid(), date: today(), desc, amount });
+    save();
+    autoSaveToFolder();
+    document.getElementById('khDesc').value = '';
+    document.getElementById('khAmount').value = '';
+    renderKharcha();
+    toast(t('kharcha_saved'));
+  } catch(e){ console.error(e); toast('Kharcha error'); }
+}
+
+function renderKharcha(){
+  try {
+    const day = DB.kharcha.filter(k => k.date === today());
+    document.getElementById('todayKharcha').textContent = fmt(day.reduce((a,b)=>a+b.amount,0));
+    document.getElementById('kharchaList').innerHTML = DB.kharcha.length
+      ? DB.kharcha.slice().reverse().slice(0,30).map(k=>`<div class="list-item"><span>${k.desc} <span class="muted">${k.date}</span></span><span class="red">${fmt(k.amount)}</span></div>`).join('')
+      : '<div class="muted">'+t('no_kharcha')+'</div>';
+  } catch(e){ console.error('renderKharcha', e); }
+}
+
+function addStock(){
+  try {
+    const name = document.getElementById('stName').value.trim();
+    const qty = +document.getElementById('stQty').value;
+    const unit = document.getElementById('stUnit').value;
+    const purchase = +document.getElementById('stPurchase').value || 0;
+    const sell = +document.getElementById('stSell').value || 0;
+    const min = +document.getElementById('stMin').value || 5;
+    if(!name || !qty) return toast('Item + qty required');
+    const ex = DB.stock.find(s => s.name.toLowerCase() === name.toLowerCase());
+    if(ex){
+      if(!sameBase(unit, ex.unit)){
+        return toast(`Unit mismatch: existing ${ex.unit} vs ${unit}`);
+      }
+      const addQty = convertQty(qty, unit, ex.unit) || qty;
+      ex.qty += addQty;
+      if(purchase) ex.purchase = purchase;
+      if(sell) ex.sell = sell;
+      ex.min = min;
+    } else {
+      DB.stock.push({ id: uid(), name, qty, unit, purchase, sell, min });
+    }
+    save();
+    autoSaveToFolder();
+    document.getElementById('stName').value = '';
+    document.getElementById('stQty').value = '';
+    document.getElementById('stPurchase').value = '';
+    document.getElementById('stSell').value = '';
+    renderStock(); renderRateTotals();
+    toast(t('stock_added'));
+  } catch(e){ console.error(e); toast('Stock error'); }
+}
+
+function adjustStock(id, delta){
+  try {
+    const item = DB.stock.find(s => s.id === id);
+    if(!item) return;
+    item.qty = Math.max(0, item.qty + delta);
+    save(); renderStock(); renderRateTotals(); autoSaveToFolder();
+    if(item.qty <= item.min) toast(`${t('low_stock_alert')}: ${item.name}`);
+  } catch(e){ console.error(e); }
+}
+
+function deleteStock(id){
+  try {
+    if(!confirm(t('confirm_del'))) return;
+    DB.stock = DB.stock.filter(s => s.id !== id);
+    save(); renderStock(); renderRateTotals(); autoSaveToFolder();
+  } catch(e){ console.error(e); }
+}
+
+function renderStock(){
+  try {
+    const low = DB.stock.filter(s => s.qty <= s.min);
+    const badge = document.getElementById('lowStockCount');
+    if(low.length){ badge.style.display='inline-block'; badge.textContent = low.length + ' ' + t('low'); }
+    else badge.style.display='none';
+    document.getElementById('stockList').innerHTML = DB.stock.length
+      ? DB.stock.map(s=>{
+        const unit = s.unit || 'piece';
+        const margin = (s.sell && s.purchase) ? ((s.sell - s.purchase)/s.purchase*100).toFixed(1) + '%' : '—';
+        const stockValue = (s.qty||0) * (s.sell||0);
+        return `<div class="list-item">
+          <div style="flex:1">
+            <div class="${s.qty<=s.min?'low-stock':''}">${s.name}<span class="unit-badge">${unit}</span></div>
+            <div class="muted">Qty: ${s.qty} ${unit} · Pur: ${fmt(s.purchase||0)}/${unit} · Sell: ${fmt(s.sell||0)}/${unit} · Margin: ${margin}</div>
+            <div class="muted">Stock value: ${fmt(stockValue)} · Min: ${s.min}</div>
+          </div>
+          <div style="display:flex;gap:4px">
+            <button class="green" style="width:auto;padding:5px 9px;margin:0" onclick="adjustStock(${s.id},1)">+</button>
+            <button class="warn" style="width:auto;padding:5px 9px;margin:0" onclick="adjustStock(${s.id},-1)">−</button>
+            <button class="danger" style="width:auto;padding:5px 9px;margin:0" onclick="deleteStock(${s.id})">🗑</button>
+          </div>
+        </div>`;
+      }).join('')
+      : '<div class="muted">'+t('no_stock')+'</div>';
+    renderStockAlert();
+  } catch(e){ console.error('renderStock', e); }
+}
+
+let lastReportData = {};
+function renderReport(){
+  try {
+    const mode = document.getElementById('reportMode').value;
+    const dateInput = document.getElementById('reportDate');
+    const monthInput = document.getElementById('reportMonth');
+    if(mode === 'day'){
+      dateInput.style.display = 'block'; monthInput.style.display = 'none';
+      if(!dateInput.value) dateInput.value = today();
+    } else {
+      dateInput.style.display = 'none'; monthInput.style.display = 'block';
+      if(!monthInput.value) monthInput.value = new Date().toISOString().slice(0,7);
+    }
+
+    let ms, mk, mp, label;
+    if(mode === 'day'){
+      const d = dateInput.value || today();
+      label = d;
+      ms = DB.sales.filter(s => s.date === d);
+      mk = DB.kharcha.filter(k => k.date === d);
+      mp = DB.purchases.filter(p => p.date === d);
+      document.getElementById('rDetailTitle').textContent = t('detail') + ' (' + d + ')';
+    } else {
+      const m = monthInput.value || new Date().toISOString().slice(0,7);
+      label = m;
+      ms = DB.sales.filter(s => monthOf(s.date) === m);
+      mk = DB.kharcha.filter(k => monthOf(k.date) === m);
+      mp = DB.purchases.filter(p => monthOf(p.date) === m);
+      document.getElementById('rDetailTitle').textContent = t('detail') + ' (' + m + ')';
+    }
+
+    const sale = ms.reduce((a,b)=>a+b.total, 0);
+    const cash = ms.filter(s=>s.pay==='cash').reduce((a,b)=>a+b.total, 0);
+    const ud = ms.filter(s=>s.pay==='udhaar').reduce((a,b)=>a+b.total, 0);
+    const kh = mk.reduce((a,b)=>a+b.amount, 0);
+    const pur = mp.reduce((a,b)=>a+b.total, 0);
+    const grossProfit = ms.reduce((a,b)=>a+calcProfit(b), 0);
+    const net = sale - kh;
+
+    document.getElementById('rSale').textContent = fmt(sale);
+    document.getElementById('rCash').textContent = fmt(cash);
+    document.getElementById('rUdhaarSale').textContent = fmt(ud);
+    document.getElementById('rKharcha').textContent = fmt(kh);
+    document.getElementById('rPurchase').textContent = fmt(pur);
+    document.getElementById('rGrossProfit').textContent = fmt(grossProfit);
+    document.getElementById('rGrossProfit').style.color = grossProfit >= 0 ? 'var(--green)' : 'var(--red)';
+    document.getElementById('rNet').textContent = fmt(net);
+    document.getElementById('rNet').style.color = net>=0 ? 'var(--green)' : 'var(--red)';
+
+    if(mode === 'month'){
+      const byDay = {};
+      ms.forEach(s => { byDay[s.date] = (byDay[s.date]||0) + s.total; });
+      const days = Object.keys(byDay).sort().reverse();
+      document.getElementById('rDaily').innerHTML = days.length
+        ? days.map(d=>`<div class="list-item"><span>${d}</span><span class="green">${fmt(byDay[d])}</span></div>`).join('')
+        : '<div class="muted">'+t('no_month_sale')+'</div>';
+    } else {
+      document.getElementById('rDaily').innerHTML = ms.length
+        ? ms.slice().reverse().map(s=>`<div class="list-item"><span>${s.item} <span class="muted">(${s.qty} ${s.unit||''} × ${s.rate})</span></span><span class="${s.pay==='udhaar'?'red':'green'}">${fmt(s.total)}</span></div>`).join('')
+        : '<div class="muted">'+t('no_day_sale')+'</div>';
+    }
+
+    lastReportData = { mode, label, sale, cash, udhaar: ud, kharcha: kh, purchase: pur, grossProfit, net, count: ms.length, ms, mk, mp };
+  } catch(e){ console.error('renderReport', e); }
+}
+
+function buildReportText(){
+  const d = lastReportData;
+  if(!d.mode) return 'No report';
+  const shop = getShopName() || 'Kiryana Sathi Pro';
+  return `📊 *${shop} Report*\n${d.label}\n\n` +
+    `🛒 Total Sale: ${fmt(d.sale)}\n` +
+    `   💵 Cash: ${fmt(d.cash)}\n` +
+    `   📝 Udhaar: ${fmt(d.udhaar)}\n` +
+    `🛍️ Purchase: ${fmt(d.purchase)}\n` +
+    `📈 Gross Profit: ${fmt(d.grossProfit)}\n` +
+    `💸 Kharcha: ${fmt(d.kharcha)}\n` +
+    `💰 Net: ${fmt(d.net)}\n` +
+    `🧾 Entries: ${d.count}\n\n` +
+    `_Generated: ${new Date().toLocaleString('en-PK')}_`;
+}
+
+function sendReportWA(){
+  try {
+    const text = buildReportText();
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  } catch(e){ toast(t('wa_open_fail')); }
+}
+
+function buildReportHTML(){
+  const d = lastReportData;
+  if(!d.mode) return '';
+  const shop = getShopName() || 'Kiryana Sathi Pro';
+  const rows = d.mode === 'month'
+    ? (()=>{ const byDay={}; d.ms.forEach(s=>{ byDay[s.date]=(byDay[s.date]||0)+s.total; }); return Object.keys(byDay).sort().reverse().map(day=>`<tr><td>${day}</td><td>${fmt(byDay[day])}</td></tr>`).join(''); })()
+    : d.ms.slice().reverse().map(s=>`<tr><td>${s.item}</td><td>${s.qty} ${s.unit||''}</td><td>${s.rate}</td><td>${fmt(s.total)}</td><td>${s.pay}</td></tr>`).join('');
+
+  const thead = d.mode === 'month'
+    ? '<tr><th>Date</th><th>Sale</th></tr>'
+    : '<tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th><th>Type</th></tr>';
+
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${shop} Report</title>
+<style>body{font-family:Georgia,serif;padding:24px;color:#000;background:#fff}
+h1{text-align:center;margin:0 0 4px;font-size:22px}h2{text-align:center;margin:0 0 16px;font-size:13px;color:#555;font-weight:normal}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}
+th,td{border:1px solid #333;padding:6px;text-align:left}th{background:#eee}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.summary div{border:1px solid #999;padding:8px;border-radius:6px;font-size:13px}
+.label{color:#666;font-size:11px;text-transform:uppercase}
+.footer{text-align:center;margin-top:20px;font-size:11px;color:#666}
+@media print{body{padding:12px}}</style></head>
+<body>
+<h1>${shop}</h1>
+<h2>${d.label} — ${d.mode === 'month' ? 'Monthly' : 'Daily'} Report</h2>
+<div class="summary">
+  <div><div class="label">Total Sale</div><b>${fmt(d.sale)}</b></div>
+  <div><div class="label">Cash Sale</div><b>${fmt(d.cash)}</b></div>
+  <div><div class="label">Udhaar Sale</div><b>${fmt(d.udhaar)}</b></div>
+  <div><div class="label">Purchase</div><b>${fmt(d.purchase)}</b></div>
+  <div><div class="label">Gross Profit</div><b>${fmt(d.grossProfit)}</b></div>
+  <div><div class="label">Kharcha</div><b>${fmt(d.kharcha)}</b></div>
+  <div><div class="label">Net</div><b>${fmt(d.net)}</b></div>
+  <div><div class="label">Entries</div><b>${d.count}</b></div>
+</div>
+<table><thead>${thead}</thead><tbody>${rows || '<tr><td colspan="5">No entries</td></tr>'}</tbody></table>
+<div class="footer">Generated: ${new Date().toLocaleString('en-PK')}</div>
+</body></html>`;
+}
+
+function downloadPDF(){
+  try {
+    const html = buildReportHTML();
+    if(!html) return toast('No report');
+    const w = window.open('', '_blank');
+    if(!w){ toast('Popup blocked'); return; }
+    w.document.write(html); w.document.close();
+    setTimeout(()=>{ w.focus(); w.print(); }, 400);
+    toast('Print dialog — Save as PDF');
+  } catch(e){ toast('PDF error'); }
+}
+
+function downloadCSV(){
+  try {
+    const d = lastReportData;
+    if(!d.mode) return toast('No report');
+    let csv = '';
+    csv += `Shop,${(getShopName()||'Kiryana Sathi Pro').replace(/,/g,' ')}\n`;
+    csv += `Report,${d.mode === 'month' ? 'Monthly' : 'Daily'} ${d.label}\n`;
+    csv += `Generated,${new Date().toLocaleString('en-PK').replace(/,/g,' ')}\n\n`;
+    csv += 'Summary\nMetric,Value\n';
+    csv += `Total Sale,${d.sale}\nCash Sale,${d.cash}\nUdhaar Sale,${d.udhaar}\n`;
+    csv += `Purchase,${d.purchase}\nGross Profit,${d.grossProfit}\nKharcha,${d.kharcha}\nNet,${d.net}\nEntries,${d.count}\n\n`;
+    if(d.mode === 'month'){
+      csv += 'Daily Sales\nDate,Sale\n';
+      const byDay = {}; d.ms.forEach(s=>{ byDay[s.date]=(byDay[s.date]||0)+s.total; });
+      Object.keys(byDay).sort().reverse().forEach(day=>{ csv += `${day},${byDay[day]}\n`; });
+    } else {
+      csv += 'Sale Detail\nItem,Qty,Unit,Rate,Total,Type,Customer,Profit\n';
+      d.ms.forEach(s=>{ csv += `${s.item},${s.qty},${s.unit||''},${s.rate},${s.total},${s.pay},${(s.customer||'').replace(/,/g,' ')},${calcProfit(s)}\n`; });
+    }
+    csv += '\nExpenses\nDetail,Amount,Date\n';
+    d.mk.forEach(k=>{ csv += `${k.desc.replace(/,/g,' ')},${k.amount},${k.date}\n`; });
+    csv += '\nPurchases\nItem,Qty,Unit,Rate,Total,Supplier,Date\n';
+    d.mp.forEach(p=>{ csv += `${p.item},${p.qty},${p.unit||''},${p.rate},${p.total},${(p.supplier||'').replace(/,/g,' ')},${p.date}\n`; });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `kiryana-report-${d.label}.csv`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast(t('report_ready'));
+  } catch(e){ toast('CSV error'); }
+}
+
+function showOnePageReport(){
+  try {
+    const html = buildReportHTML();
+    if(!html) return toast('No report');
+    const w = window.open('', '_blank');
+    if(!w){ toast('Popup blocked'); return; }
+    w.document.write(html); w.document.close();
+    setTimeout(()=>{ w.focus(); w.print(); }, 400);
+    toast('One-page print view');
+  } catch(e){ toast('One page error'); }
+}
+
+function copyReport(){
+  try {
+    const text = buildReportText();
+    if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=>toast(t('copied'))).catch(()=>fallbackCopy(text));
+    else fallbackCopy(text);
+  } catch(e){ toast('Copy error'); }
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast(t('copied')); } catch(e){ toast('Copy fail'); }
+  document.body.removeChild(ta);
+}
+
+function backupData(){
+  try {
+    const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'kiryana-backup-' + today() + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast(t('backup_done'));
+  } catch(e){ toast('Backup block'); }
+}
+function restoreData(e){
+  try {
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ()=>{
+      try {
+        const d = JSON.parse(r.result);
+        DB.sales = d.sales || []; DB.purchases = d.purchases || [];
+        DB.udhaar = d.udhaar || []; DB.kharcha = d.kharcha || []; DB.stock = d.stock || [];
+        save(); renderAll();
+        toast(t('restored'));
+      } catch(err){ toast('Invalid file'); }
+    };
+    r.readAsText(f);
+  } catch(e){ toast('Restore error'); }
+}
+function clearAll(){
+  try {
+    if(!confirm(t('confirm_clear'))) return;
+    DB.sales = []; DB.purchases = []; DB.udhaar = []; DB.kharcha = []; DB.stock = [];
+    save(); renderAll(); toast(t('cleared'));
+  } catch(e){ console.error(e); }
+}
+
+let calcExpr = '';
+function calcPress(v){ try { calcExpr += v; document.getElementById('calcDisplay').textContent = calcExpr || '0'; } catch(e){} }
+function calcClear(){ calcExpr = ''; document.getElementById('calcDisplay').textContent = '0'; }
+function calcBack(){ calcExpr = calcExpr.slice(0, -1); document.getElementById('calcDisplay').textContent = calcExpr || '0'; }
+function evalCalc(expr){
+  if(!/^[0-9+\-*/%.() ]+$/.test(expr)) throw new Error('invalid');
+  let e = expr;
+  e = e.replace(/(\d+(?:\.\d+)?)\s*%\s*(\d+(?:\.\d+)?)/g, '($1 * $2 / 100)');
+  e = e.replace(/(\d+(?:\.\d+)?)\s*%/g, '($1 / 100)');
+  const result = Function('"use strict";return (' + e + ')')();
+  if(typeof result !== 'number' || isNaN(result)) throw new Error('NaN');
+  return result;
+}
+function calcEquals(){
+  try {
+    const result = evalCalc(calcExpr);
+    const clean = Number(result.toFixed(10));
+    calcExpr = String(clean);
+    document.getElementById('calcDisplay').textContent = calcExpr;
+  } catch(e){
+    document.getElementById('calcDisplay').textContent = 'Error';
+    calcExpr = '';
+  }
+}
+
+let isListening = false, recognition = null;
+function startVoice(){
+  try {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){ toast('Voice not supported'); return; }
+    recognition = new SR();
+    recognition.lang = LANG === 'ur' ? 'ur-PK' : LANG === 'en' ? 'en-PK' : 'ur-PK';
+    recognition.interimResults = false;
+    const mic = document.getElementById('micBtn');
+    mic.classList.add('listening'); isListening = true;
+    const hint = document.getElementById('voiceHint');
+    if(hint){ hint.textContent = '🎤 Listening...'; hint.classList.add('show'); }
+    recognition.onresult = (e)=>{
+      const text = e.results[0][0].transcript.trim();
+      if(hint) hint.textContent = '✅ ' + text;
+      parseVoice(text);
+      setTimeout(()=>{ if(hint) hint.classList.remove('show'); }, 2500);
+    };
+    recognition.onerror = (e)=>{
+      if(hint){ hint.textContent = '❌ ' + e.error; hint.classList.add('show'); setTimeout(()=>hint.classList.remove('show'), 2500); }
+      mic.classList.remove('listening'); isListening = false;
+    };
+    recognition.onend = ()=>{ mic.classList.remove('listening'); isListening = false; };
+    recognition.start();
+  } catch(e){ toast(t('voice_err')); }
+}
+document.getElementById('micBtn').addEventListener('click', ()=>{
+  if(isListening && recognition){ recognition.stop(); return; }
+  startVoice();
+});
+
+function parseVoice(text){
+  try {
+    const lower = text.toLowerCase();
+    const numbers = (lower.match(/\d+(\.\d+)?/g) || []).map(Number);
+    const active = document.querySelector('.page.active')?.id.replace('page-','') || 'sale';
+    let detectedUnit = 'piece';
+    if(/\b(kg|kilo|kilogram)\b/.test(lower)) detectedUnit = 'kg';
+    else if(/\b(gram|gm|g)\b/.test(lower)) detectedUnit = 'gram';
+    else if(/\b(litre|liter|ltr|l)\b/.test(lower)) detectedUnit = 'litre';
+    else if(/\b(ml|milli)\b/.test(lower)) detectedUnit = 'ml';
+    else if(/\b(packet|pkt|pack)\b/.test(lower)) detectedUnit = 'packet';
+    else if(/\b(dozen|darjan)\b/.test(lower)) detectedUnit = 'dozen';
+    else if(/\b(bottle|btl)\b/.test(lower)) detectedUnit = 'bottle';
+    else if(/\b(box|dabba)\b/.test(lower)) detectedUnit = 'box';
+    else if(/\b(bag|bori|theli)\b/.test(lower)) detectedUnit = 'bag';
+
+    if(active === 'sale'){
+      const qty = numbers[0] || 1, rate = numbers[1] || 0;
+      let item = lower.replace(/\d+(\.\d+)?/g,'').replace(/\b(rate|rupees|rs|kilo|kg|kilogram|gram|gm|litre|liter|ltr|ml|piece|pcs|packet|pkt|dozen|darjan|bottle|box|bag|bori|ka|ki|ke|aur|add|sale|bech)\b/g,'').replace(/\s+/g,' ').trim() || 'Item';
+      document.getElementById('saleItem').value = item;
+      document.getElementById('saleQty').value = qty;
+      document.getElementById('saleUnit').value = detectedUnit;
+      document.getElementById('saleRate').value = rate;
+      salePreview(); toast(`Voice: ${item} ${qty} ${detectedUnit} @ ${rate}`);
+    } else if(active === 'purchase'){
+      const qty = numbers[0] || 1, rate = numbers[1] || 0;
+      let item = lower.replace(/\d+(\.\d+)?/g,'').replace(/\b(purchase|rate|rupees|rs|kilo|kg|gram|gm|litre|liter|ltr|ml|piece|pcs|packet|pkt|dozen|darjan|bottle|box|bag|ka|ki|ke|add)\b/g,'').replace(/\s+/g,' ').trim() || 'Item';
+      document.getElementById('purItem').value = item;
+      document.getElementById('purQty').value = qty;
+      document.getElementById('purUnit').value = detectedUnit;
+      document.getElementById('purRate').value = rate;
+      purPreview(); toast(`Voice: ${item} ${qty} ${detectedUnit} @ ${rate}`);
+    } else if(active === 'udhaar'){
+      const amount = numbers[0] || 0;
+      let customer = lower.replace(/\d+(\.\d+)?/g,'').replace(/\b(udhaar|udhar|diya|mila|wapis|rs|rupees|ka|ki|ke|ko|se)\b/g,'').replace(/\s+/g,' ').trim() || 'Customer';
+      document.getElementById('udCustomer').value = customer;
+      document.getElementById('udAmount').value = amount;
+      document.getElementById('udType').value = /mila|wapis/.test(lower) ? 'mila' : 'diya';
+      toast(`Voice: ${customer} — ${fmt(amount)}`);
+    } else if(active === 'kharcha'){
+      const amount = numbers[0] || 0;
+      let desc = lower.replace(/\d+(\.\d+)?/g,'').replace(/\b(kharcha|kharch|rs|rupees|ka|ki|ke|bill)\b/g,'').replace(/\s+/g,' ').trim() || 'Kharcha';
+      document.getElementById('khDesc').value = desc;
+      document.getElementById('khAmount').value = amount;
+      toast(`Voice: ${desc} — ${fmt(amount)}`);
+    } else if(active === 'stock'){
+      const qty = numbers[0] || 0, rate = numbers[1] || 0;
+      let name = lower.replace(/\d+(\.\d+)?/g,'').replace(/\b(stock|item|add|rs|rate|kilo|kg|gram|gm|litre|liter|ltr|ml|piece|pcs|packet|pkt|dozen|darjan|bottle|box|bag|ka|ki|ke|qty)\b/g,'').replace(/\s+/g,' ').trim() || 'Item';
+      document.getElementById('stName').value = name;
+      document.getElementById('stQty').value = qty;
+      document.getElementById('stUnit').value = detectedUnit;
+      document.getElementById('stPurchase').value = rate;
+      toast(`Voice: ${name} — ${qty} ${detectedUnit} @ ${rate}`);
+    }
+  } catch(e){ console.error('parseVoice', e); }
+}
+
+function renderAll(){
+  try { renderSale(); } catch(e){ console.error(e); }
+  try { renderPurchase(); } catch(e){ console.error(e); }
+  try { renderUdhaar(); } catch(e){ console.error(e); }
+  try { renderKharcha(); } catch(e){ console.error(e); }
+  try { renderStock(); } catch(e){ console.error(e); }
+  try { renderReport(); } catch(e){ console.error(e); }
+  try { renderRateTotals(); } catch(e){ console.error(e); }
+}
+
+function initApp(){
+  applyTheme(THEME);
+  applyLang();
+  try { document.getElementById('reportDate').value = today(); } catch(e){}
+  updateFolderStatus();
+  setTimeout(()=>{
+    const s = document.getElementById('splash');
+    if(s) s.classList.add('hide');
+    if(!getShopName()) setTimeout(askShopName, 600);
+  }, 2600);
+}
+initApp();
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
