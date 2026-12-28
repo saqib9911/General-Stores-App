@@ -91,6 +91,13 @@
   .badge{background:var(--red);color:#fff;font-size:10px;padding:2px 6px;border-radius:10px;margin-left:6px;font-weight:700}
   .toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.95);color:#fff;padding:11px 20px;border-radius:14px;font-size:14px;z-index:100;opacity:0;transition:.3s;pointer-events:none;border:1px solid var(--border);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
   .toast.show{opacity:1}
+  .pwa-install-overlay{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(8px)}
+  .pwa-install-overlay.show{display:grid}
+  .pwa-install-card{width:min(420px,100%);padding:22px;border-radius:18px;border:1px solid var(--border);background:var(--card2);box-shadow:var(--glow);text-align:center}
+  .pwa-install-card h3{margin:0 0 8px;font-size:20px}
+  .pwa-install-card p{margin:0 0 16px;color:var(--muted);line-height:1.5}
+  .pwa-install-actions{display:flex;gap:8px}
+  .pwa-install-actions button{margin:0}
   .voice-hint{background:rgba(245,158,11,.15);color:var(--yellow);padding:10px 14px;border-radius:12px;font-size:13px;margin-bottom:10px;display:none;border:1px solid rgba(245,158,11,.3)}
   .voice-hint.show{display:block}
   .low-stock{color:var(--red);font-weight:700}
@@ -350,6 +357,17 @@
 
 <div class="toast" id="toast"></div>
 
+<div class="pwa-install-overlay" id="pwaInstallOverlay" role="dialog" aria-modal="true" aria-labelledby="pwaInstallTitle">
+  <div class="pwa-install-card">
+    <h3 id="pwaInstallTitle">Kiryana Sathi app install karein</h3>
+    <p id="pwaInstallText">App ko phone par install karein—fast access aur offline use ke liye.</p>
+    <div class="pwa-install-actions">
+      <button class="primary" id="pwaInstallButton" onclick="installPWA()">Install App</button>
+      <button id="pwaInstallClose" onclick="closePWAInstall()">Baad mein</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ==================== STORAGE ====================
 let STORAGE_OK = true;
@@ -500,6 +518,10 @@ function convertQty(qty, fromUnit, toUnit){
   const f1 = UNIT_TO_BASE[fromUnit]?.factor || 1;
   const f2 = UNIT_TO_BASE[toUnit]?.factor || 1;
   return qty * f1 / f2;
+}
+function convertRate(rate, fromUnit, toUnit){
+  if(!sameBase(fromUnit, toUnit)) return null;
+  return convertQty(rate, toUnit, fromUnit);
 }
 
 // ==================== THEME ====================
@@ -688,7 +710,7 @@ function salePreview(){
       hint.textContent = `⚠️ Unit mismatch: stock ${stockItem.unit}, sale ${unit}`;
       hint.style.color = 'var(--red)';
     } else {
-      const converted = convertQty(purRate, stockItem.unit, unit);
+      const converted = convertRate(purRate, stockItem.unit, unit);
       if(converted !== null && r > 0){
         const profit = (r - converted) * q;
         hint.textContent = `Purchase: ${fmt(converted)}/${unit} · Profit: ${fmt(profit)}`;
@@ -720,8 +742,8 @@ function addSale(){
       if(!sameBase(unit, stockItem.unit)){
         return toast(`Unit mismatch: stock ${stockItem.unit} vs ${unit}`);
       }
-      const converted = convertQty(stockItem.purchase || 0, stockItem.unit, unit);
-      purchaseRate = converted || 0;
+      const converted = convertRate(stockItem.purchase || 0, stockItem.unit, unit);
+      purchaseRate = converted !== null ? converted : 0;
     }
     const profit = Number(((rate - purchaseRate) * qty).toFixed(2));
     DB.sales.push({ id: uid(), date: today(), item, qty, unit, rate, purchaseRate, profit, total, pay, customer });
@@ -798,7 +820,6 @@ function addPurchase(){
     const supplier = document.getElementById('purSupplier').value.trim();
     if(!item || !qty || !rate) return toast('Item, qty, rate required');
     const total = qty * rate;
-    DB.purchases.push({ id: uid(), date: today(), item, qty, unit, rate, total, supplier });
     const stockItem = DB.stock.find(s => s.name.toLowerCase() === item.toLowerCase());
     if(stockItem){
       if(!sameBase(unit, stockItem.unit)){
@@ -806,11 +827,12 @@ function addPurchase(){
       }
       const addQty = convertQty(qty, unit, stockItem.unit) || qty;
       stockItem.qty += addQty;
-      const converted = convertQty(rate, unit, stockItem.unit);
+      const converted = convertRate(rate, unit, stockItem.unit);
       if(converted !== null) stockItem.purchase = converted;
     } else {
       DB.stock.push({ id: uid(), name: item, qty, unit, purchase: rate, sell: 0, min: 5 });
     }
+    DB.purchases.push({ id: uid(), date: today(), item, qty, unit, rate, total, supplier });
     save();
     autoSaveToFolder();
     document.getElementById('purItem').value = '';
@@ -924,8 +946,8 @@ function addStock(){
       }
       const addQty = convertQty(qty, unit, ex.unit) || qty;
       ex.qty += addQty;
-      if(purchase) ex.purchase = purchase;
-      if(sell) ex.sell = sell;
+      if(purchase) ex.purchase = convertRate(purchase, unit, ex.unit);
+      if(sell) ex.sell = convertRate(sell, unit, ex.unit);
       ex.min = min;
     } else {
       DB.stock.push({ id: uid(), name, qty, unit, purchase, sell, min });
@@ -1231,7 +1253,7 @@ function evalCalc(expr){
   e = e.replace(/(\d+(?:\.\d+)?)\s*%\s*(\d+(?:\.\d+)?)/g, '($1 * $2 / 100)');
   e = e.replace(/(\d+(?:\.\d+)?)\s*%/g, '($1 / 100)');
   const result = Function('"use strict";return (' + e + ')')();
-  if(typeof result !== 'number' || isNaN(result)) throw new Error('NaN');
+  if(typeof result !== 'number' || !Number.isFinite(result)) throw new Error('invalid result');
   return result;
 }
 function calcEquals(){
@@ -1357,9 +1379,61 @@ function initApp(){
 }
 initApp();
 
+let deferredPWAInstall = null;
+const pwaInstallOverlay = document.getElementById('pwaInstallOverlay');
+const pwaInstallText = document.getElementById('pwaInstallText');
+const pwaInstallButton = document.getElementById('pwaInstallButton');
+
+function isPWAInstalled(){
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function showPWAInstall(){
+  if(isPWAInstalled() || !pwaInstallOverlay) return;
+  pwaInstallOverlay.classList.add('show');
+}
+
+function closePWAInstall(){
+  if(pwaInstallOverlay) pwaInstallOverlay.classList.remove('show');
+}
+
+async function installPWA(){
+  if(!deferredPWAInstall){
+    pwaInstallText.textContent = 'Safari mein Share button dabayein, phir "Add to Home Screen" chunein.';
+    return;
+  }
+  deferredPWAInstall.prompt();
+  const choice = await deferredPWAInstall.userChoice;
+  deferredPWAInstall = null;
+  closePWAInstall();
+  if(choice.outcome === 'accepted') toast('App install ho rahi hai...');
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPWAInstall = e;
+  pwaInstallButton.textContent = 'Install App';
+  pwaInstallText.textContent = 'App ko phone par install karein—fast access aur offline use ke liye.';
+  showPWAInstall();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPWAInstall = null;
+  closePWAInstall();
+  toast('App install ho gayi');
+});
+
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
+
+setTimeout(() => {
+  if(!deferredPWAInstall && /iphone|ipad|ipod/i.test(navigator.userAgent)){
+    pwaInstallButton.textContent = 'Install Instructions';
+    pwaInstallText.textContent = 'Safari mein Share button dabayein, phir "Add to Home Screen" chunein.';
+    showPWAInstall();
+  }
+}, 1200);
 </script>
 </body>
 </html>
