@@ -43,6 +43,7 @@
   .hdr-left{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;overflow:hidden}
   header .brand{font-size:16px;font-weight:700;letter-spacing:.2px;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   header .brand .dot{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 12px var(--accent);flex-shrink:0}
+  header .brand .shop-profile-image{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid var(--border);display:none;flex-shrink:0}
   .clock{font-size:11px;color:var(--muted);font-family:ui-monospace,monospace;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .clock b{color:var(--accent);font-weight:700}
   .hdr-actions{display:flex;gap:6px;flex-shrink:0;align-items:center}
@@ -98,6 +99,24 @@
   .pwa-install-card p{margin:0 0 16px;color:var(--muted);line-height:1.5}
   .pwa-install-actions{display:flex;gap:8px}
   .pwa-install-actions button{margin:0}
+  .shop-profile-overlay{position:fixed;inset:0;z-index:130;display:none;place-items:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(8px)}
+  .shop-profile-overlay.show{display:grid}
+  .shop-profile-card{width:min(420px,100%);padding:22px;border-radius:18px;border:1px solid var(--border);background:var(--card2);box-shadow:var(--glow);text-align:center}
+  .shop-profile-card h3{margin:0 0 14px}
+  .shop-profile-preview{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);display:block;margin:0 auto 12px;background:var(--card)}
+  .shop-profile-card input[type="file"]{margin-bottom:10px}
+  .shop-profile-actions{display:flex;gap:8px}
+  .shop-profile-actions button{margin:0}
+  .slot-list{display:grid;gap:8px;margin-top:10px}
+  .slot-row{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--border);border-radius:10px}
+  .slot-row span{flex:1;overflow:hidden;text-overflow:ellipsis}
+  .slot-row button{width:auto;margin:0;padding:7px 10px}
+  .udhaar-image-preview{display:none;width:72px;height:72px;object-fit:cover;border-radius:50%;border:1px solid var(--border);margin:0 auto 10px}
+  .udhaar-image-preview.show{display:block}
+  .udhaar-profile-image{width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid var(--border);flex-shrink:0}
+  .stock-image{width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid var(--border);flex-shrink:0}
+  .stock-image-preview{display:none;width:90px;height:90px;object-fit:cover;border-radius:12px;margin:0 auto 10px;border:1px solid var(--border)}
+  .stock-image-preview.show{display:block}
   .voice-hint{background:rgba(245,158,11,.15);color:var(--yellow);padding:10px 14px;border-radius:12px;font-size:13px;margin-bottom:10px;display:none;border:1px solid rgba(245,158,11,.3)}
   .voice-hint.show{display:block}
   .low-stock{color:var(--red);font-weight:700}
@@ -141,7 +160,7 @@
 
 <header>
   <div class="hdr-left">
-    <div class="brand"><span class="dot"></span><span id="hdrBrand">Kiryana Sathi Pro</span></div>
+    <div class="brand" id="shopProfileButton" title="Shop profile"><img class="shop-profile-image" id="hdrShopImage" alt="Shop profile"><span class="dot" id="hdrShopDot"></span><span id="hdrBrand">Kiryana Sathi Pro</span></div>
     <div class="clock" id="clock">--:--:--</div>
   </div>
   <div class="hdr-actions">
@@ -240,6 +259,8 @@
       <select id="udType"><option value="diya" data-i18n="ud_given">Udhaar Diya</option><option value="mila" data-i18n="ud_received">Wapis Mila</option></select>
     </div>
     <input id="udNote" placeholder="Note (optional)" data-i18n-ph="note_opt">
+    <input id="udImage" type="file" accept="image/*" capture="environment" onchange="previewUdhaarImage(event)">
+    <img id="udImagePreview" class="udhaar-image-preview" alt="Customer preview">
     <button class="primary" onclick="addUdhaar()" data-i18n="save">Save Karein</button>
   </div>
   <div class="card"><h3 data-i18n="cust_balance">Customer-wise Balance</h3><div id="udhaarCustomers"></div></div>
@@ -275,6 +296,8 @@
       <input id="stSell" type="number" placeholder="Selling Rate" data-i18n-ph="selling_rate" step="any">
     </div>
     <input id="stMin" type="number" placeholder="Low stock alert (min qty)" data-i18n-ph="min_qty" value="5" step="any">
+    <input id="stImage" type="file" accept="image/*" capture="environment" onchange="previewStockImage(event)">
+    <img id="stImagePreview" class="stock-image-preview" alt="Product preview">
     <button class="primary" onclick="addStock()" data-i18n="stock_add">Stock Add Karein</button>
   </div>
   <div class="card"><h3><span data-i18n="stock_list">Stock List</span> <span class="badge" id="lowStockCount" style="display:none">0</span></h3><div id="stockList"></div></div>
@@ -309,6 +332,7 @@
       <button class="wa" onclick="sendReportWA()" data-i18n="send_wa">📤 WhatsApp</button>
       <button class="blue" onclick="downloadPDF()" data-i18n="pdf">📄 PDF</button>
       <button class="green" onclick="downloadCSV()" data-i18n="csv">📊 CSV</button>
+      <button class="blue" onclick="downloadExcel()">📗 Excel</button>
       <button class="warn" onclick="showOnePageReport()" data-i18n="one_page">📋 One Page</button>
     </div>
   </div>
@@ -323,11 +347,21 @@
   </div>
 
   <div class="card">
-    <h3>📁 Folder Save (Chrome/Edge only)</h3>
-    <p class="muted" style="margin:0 0 10px">Apne device par folder select karein — data usmein JSON file ke tor par save hoga. Mobile/desktop dono par.</p>
-    <button class="primary" onclick="connectFolder()">Folder Connect Karein</button>
-    <button class="green" onclick="saveToFolder()">Abhi Save Karein</button>
-    <button class="warn" onclick="loadFromFolder()">Folder Se Load Karein</button>
+    <h3>📁 Named Storage Slots</h3>
+    <p class="muted" style="margin:0 0 10px">Mobile ya computer ke internal storage mein unlimited named data slots banayein. Har slot ka data separate rahega.</p>
+    <input id="storageSlotName" placeholder="Slot name (example: Shop A)">
+    <button class="primary" onclick="createStorageSlot()">New Named Slot</button>
+    <div class="slot-list" id="storageSlotList"></div>
+  </div>
+
+  <div class="card">
+    <h3>📂 Computer Named Folders (Chrome/Edge)</h3>
+    <p class="muted" style="margin:0 0 10px">Root folder select karein; app uske andar custom named folder banaye ga aur kiryana-data.json save kare ga.</p>
+    <input id="folderSlotName" placeholder="Folder name (example: Shop A)">
+    <button class="primary" onclick="createNamedFolder()">Create Named Folder</button>
+    <button class="green" onclick="saveToFolder()">Save Active Folder</button>
+    <button class="warn" onclick="loadFromFolder()">Load Active Folder</button>
+    <div class="slot-list" id="folderSlotList"></div>
     <div class="muted" id="folderStatus" style="margin-top:8px">Folder connected nahi</div>
   </div>
 </div>
@@ -357,6 +391,19 @@
 
 <div class="toast" id="toast"></div>
 
+<div class="shop-profile-overlay" id="shopProfileOverlay" role="dialog" aria-modal="true" aria-labelledby="shopProfileTitle">
+  <div class="shop-profile-card">
+    <h3 id="shopProfileTitle">Shop Profile</h3>
+    <img class="shop-profile-preview" id="shopProfilePreview" alt="Shop profile preview">
+    <input id="shopProfileName" placeholder="Store name">
+    <input id="shopProfileImage" type="file" accept="image/*" capture="environment" onchange="previewShopProfile(event)">
+    <div class="shop-profile-actions">
+      <button class="primary" onclick="saveShopProfile()">Save Profile</button>
+      <button onclick="closeShopProfile()">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <div class="pwa-install-overlay" id="pwaInstallOverlay" role="dialog" aria-modal="true" aria-labelledby="pwaInstallTitle">
   <div class="pwa-install-card">
     <h3 id="pwaInstallTitle">Kiryana Sathi app install karein</h3>
@@ -374,31 +421,163 @@ let STORAGE_OK = true;
 const memStore = {};
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ STORAGE_OK=false; return memStore[k]||null; } }
 function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){ STORAGE_OK=false; memStore[k]=v; } }
-function safeParse(s,f){ try { return s ? JSON.parse(s) : f; } catch(e){ return f; } }
+function safeParseArray(s){ try { const value = s ? JSON.parse(s) : []; return Array.isArray(value) ? value : []; } catch(e){ return []; } }
+function normalizeDB(data){
+  if(!data || typeof data !== 'object') return null;
+  const keys = ['sales','purchases','udhaar','kharcha','stock'];
+  if(!keys.every(k=>Array.isArray(data[k]))) return null;
+  return Object.fromEntries(keys.map(k=>[k,data[k]]));
+}
+
+let idbPromise = null;
+function openKiryanaDB(){
+  if(!('indexedDB' in window)) return Promise.resolve(null);
+  if(!idbPromise){
+    idbPromise = new Promise((resolve,reject)=>{
+      const request = indexedDB.open('kiryana-sathi-db', 1);
+      request.onupgradeneeded = ()=>{ if(!request.result.objectStoreNames.contains('kv')) request.result.createObjectStore('kv'); };
+      request.onsuccess = ()=>resolve(request.result);
+      request.onerror = ()=>reject(request.error);
+    });
+  }
+  return idbPromise;
+}
+async function idbGet(k){
+  const db = await openKiryanaDB();
+  if(!db) return null;
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction('kv','readonly');
+    const request = tx.objectStore('kv').get(k);
+    request.onsuccess = ()=>resolve(request.result);
+    request.onerror = ()=>reject(request.error);
+  });
+}
+async function idbSet(k,v){
+  const db = await openKiryanaDB();
+  if(!db) return;
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction('kv','readwrite');
+    tx.objectStore('kv').put(v,k);
+    tx.oncomplete = ()=>resolve();
+    tx.onerror = ()=>reject(tx.error);
+  });
+}
+
+async function idbDelete(k){
+  const db = await openKiryanaDB();
+  if(!db) return;
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction('kv','readwrite');
+    tx.objectStore('kv').delete(k);
+    tx.oncomplete = ()=>resolve();
+    tx.onerror = ()=>reject(tx.error);
+  });
+}
 
 const DB = {
-  sales: safeParse(lsGet('ks_sales'), []),
-  purchases: safeParse(lsGet('ks_purchases'), []),
-  udhaar: safeParse(lsGet('ks_udhaar'), []),
-  kharcha: safeParse(lsGet('ks_kharcha'), []),
-  stock: safeParse(lsGet('ks_stock'), [])
+  sales: safeParseArray(lsGet('ks_sales')),
+  purchases: safeParseArray(lsGet('ks_purchases')),
+  udhaar: safeParseArray(lsGet('ks_udhaar')),
+  kharcha: safeParseArray(lsGet('ks_kharcha')),
+  stock: safeParseArray(lsGet('ks_stock'))
 };
 function save(){
+  const savedAt = Date.now();
+  const snapshot = JSON.parse(JSON.stringify(DB));
+  lsSet('ks_db_saved_at', String(savedAt));
   lsSet('ks_sales', JSON.stringify(DB.sales));
   lsSet('ks_purchases', JSON.stringify(DB.purchases));
   lsSet('ks_udhaar', JSON.stringify(DB.udhaar));
   lsSet('ks_kharcha', JSON.stringify(DB.kharcha));
   lsSet('ks_stock', JSON.stringify(DB.stock));
+  idbSet('db',{ savedAt, data:snapshot }).catch(e=>console.error('IndexedDB save', e));
+  const activeSlot = lsGet('ks_active_slot') || '';
+  if(activeSlot) idbSet('slot:'+activeSlot,{ savedAt, data:snapshot }).catch(e=>console.error('Slot save', e));
+}
+
+async function restorePersistentData(){
+  try {
+    const record = await idbGet('db');
+    const activeSlot = lsGet('ks_active_slot') || '';
+    const slotRecord = activeSlot ? await idbGet('slot:'+activeSlot) : null;
+    const localSavedAt = Number(lsGet('ks_db_saved_at') || 0);
+    let best = record?.data && record.savedAt >= localSavedAt ? {savedAt:record.savedAt,data:record.data} : null;
+    if(slotRecord?.data && slotRecord.savedAt >= localSavedAt && (!best || slotRecord.savedAt >= best.savedAt)){
+      best = slotRecord;
+    }
+    const restored = best?.data ? normalizeDB(best.data) : null;
+    if(restored){
+      Object.assign(DB, restored);
+      renderAll();
+    }
+  } catch(e){ console.error('Persistent storage restore', e); }
+}
+
+async function getStorageSlotNames(){
+  const names = await idbGet('slotNames');
+  return Array.isArray(names) ? names : [];
+}
+
+async function renderStorageSlots(){
+  const list = document.getElementById('storageSlotList');
+  if(!list) return;
+  const names = await getStorageSlotNames();
+  const active = lsGet('ks_active_slot') || '';
+  list.innerHTML = names.length
+    ? names.map(name=>`<div class="slot-row"><span>${escapeHTML(name)} ${name===active?'(Active)':''}</span><button class="green" onclick="openStorageSlot('${encodeURIComponent(name)}')">Open</button></div>`).join('')
+    : '<div class="muted">No named slots yet</div>';
+}
+
+async function createStorageSlot(){
+  const name = document.getElementById('storageSlotName').value.trim();
+  if(!name) return toast('Slot name required');
+  const names = await getStorageSlotNames();
+  if(names.includes(name)) return toast('Slot name already exists');
+  names.push(name);
+  await idbSet('slotNames',names);
+  lsSet('ks_active_slot',name);
+  save();
+  document.getElementById('storageSlotName').value='';
+  await renderStorageSlots();
+  toast('Named slot created: '+name);
+}
+
+async function openStorageSlot(name){
+  try {
+    try { name = decodeURIComponent(name); } catch(e){}
+    const record = await idbGet('slot:'+name);
+    const data = record?.data ? normalizeDB(record.data) : null;
+    if(!data) return toast('Slot data not found');
+    Object.assign(DB,data);
+    lsSet('ks_active_slot',name);
+    save();
+    renderAll();
+    await renderStorageSlots();
+    toast('Slot opened: '+name);
+  } catch(e){ toast('Slot open error'); }
+}
+
+async function restoreStorageSlots(){
+  await renderStorageSlots();
+}
+
+async function requestPersistentStorage(){
+  try {
+    if(navigator.storage?.persist && !(await navigator.storage.persisted())) await navigator.storage.persist();
+  } catch(e){ console.error('Persistent storage request', e); }
 }
 if(!STORAGE_OK) document.getElementById('storageWarn').style.display='block';
 
 const today = () => new Date().toISOString().slice(0,10);
 const monthOf = d => (d||'').slice(0,7);
 const fmt = n => 'Rs ' + Number(n||0).toLocaleString('en-PK', {maximumFractionDigits:2});
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now() + Math.floor(Math.random()*1000);
 
 // ==================== FOLDER SAVE (File System Access API) ====================
 let folderHandle = null;
+let activeFolderSlot = '';
+let folderSlotNames = [];
 const FS_SUPPORTED = 'showDirectoryPicker' in window;
 
 function updateFolderStatus(){
@@ -408,7 +587,7 @@ function updateFolderStatus(){
     el.textContent = '⚠️ Folder save is browser mein supported nahi (Chrome/Edge use karein)';
     el.style.color = 'var(--yellow)';
   } else if(folderHandle){
-    el.textContent = '✅ Folder connected: ' + folderHandle.name;
+    el.textContent = '✅ Folder connected: ' + (activeFolderSlot || folderHandle.name);
     el.style.color = 'var(--green)';
   } else {
     el.textContent = 'Folder connected nahi';
@@ -420,12 +599,73 @@ async function connectFolder(){
   if(!FS_SUPPORTED){ toast('Chrome/Edge use karein'); return; }
   try {
     folderHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+    await idbSet('folderHandle', folderHandle);
     updateFolderStatus();
     toast('Folder connected: ' + folderHandle.name);
     await saveToFolder();
   } catch(e){
     if(e.name !== 'AbortError') toast('Folder error: ' + e.message);
   }
+}
+
+  async function getFolderSlotNames(){
+    const names = await idbGet('folderSlotNames');
+    return Array.isArray(names) ? names : [];
+  }
+
+  async function renderFolderSlots(){
+    const list = document.getElementById('folderSlotList');
+    if(!list) return;
+    const names = await getFolderSlotNames();
+    list.innerHTML = names.length
+      ? names.map(name=>`<div class="slot-row"><span>${escapeHTML(name)} ${name===activeFolderSlot?'(Active)':''}</span><button class="green" onclick="openFolderSlot('${encodeURIComponent(name)}')">Open</button></div>`).join('')
+      : '<div class="muted">No named folders yet</div>';
+  }
+
+  async function createNamedFolder(){
+    if(!FS_SUPPORTED) return toast('Chrome/Edge use karein');
+    const name = document.getElementById('folderSlotName').value.trim();
+    if(!name) return toast('Folder name required');
+    try {
+      const root = await window.showDirectoryPicker({ mode:'readwrite' });
+      const handle = await root.getDirectoryHandle(name,{create:true});
+      const names = await getFolderSlotNames();
+      if(!names.includes(name)) names.push(name);
+      await idbSet('folderSlotNames',names);
+      await idbSet('folderSlot:'+name,handle);
+      folderHandle = handle;
+      activeFolderSlot = name;
+      lsSet('ks_active_folder_slot',name);
+      document.getElementById('folderSlotName').value='';
+      updateFolderStatus();
+      await renderFolderSlots();
+      await saveToFolder();
+    } catch(e){
+      if(e.name !== 'AbortError') toast('Folder create error: '+e.message);
+    }
+  }
+
+  async function openFolderSlot(name){
+    try {
+      try { name = decodeURIComponent(name); } catch(e){}
+      const handle = await idbGet('folderSlot:'+name);
+      if(!handle) return toast('Folder handle not found');
+      folderHandle = handle;
+      activeFolderSlot = name;
+      lsSet('ks_active_folder_slot',name);
+      updateFolderStatus();
+      await renderFolderSlots();
+      await loadFromFolder();
+    } catch(e){ toast('Folder open error'); }
+  }
+
+async function ensureFolderPermission(){
+  if(!folderHandle) return false;
+  let permission = await folderHandle.queryPermission({ mode:'readwrite' });
+  if(permission !== 'granted'){
+    permission = await folderHandle.requestPermission({ mode:'readwrite' });
+  }
+  return permission === 'granted';
 }
 
 async function saveToFolder(){
@@ -438,6 +678,7 @@ async function saveToFolder(){
       const req = await folderHandle.requestPermission({ mode: 'readwrite' });
       if(req !== 'granted'){ toast('Permission denied'); return; }
     }
+
     const fileHandle = await folderHandle.getFileHandle('kiryana-data.json', { create: true });
     const writable = await fileHandle.createWritable();
     await writable.write(JSON.stringify(DB, null, 2));
@@ -452,27 +693,41 @@ async function loadFromFolder(){
   if(!FS_SUPPORTED){ toast('Folder load supported nahi'); return; }
   if(!folderHandle){ toast('Pehle folder connect karein'); return; }
   try {
+    if(!await ensureFolderPermission()) return toast('Folder permission denied');
     const fileHandle = await folderHandle.getFileHandle('kiryana-data.json');
     const file = await fileHandle.getFile();
     const text = await file.text();
-    const d = JSON.parse(text);
-    DB.sales = d.sales || [];
-    DB.purchases = d.purchases || [];
-    DB.udhaar = d.udhaar || [];
-    DB.kharcha = d.kharcha || [];
-    DB.stock = d.stock || [];
+    const d = normalizeDB(JSON.parse(text));
+    if(!d) throw new Error('Invalid folder data');
+    Object.assign(DB, d);
     save();
     renderAll();
     toast('✅ Folder se load ho gaya');
   } catch(e){
     toast('Load error: ' + e.message);
   }
+
+}
+
+async function restoreFolderHandle(){
+  if(!FS_SUPPORTED) return;
+  try {
+    const activeName = lsGet('ks_active_folder_slot') || '';
+    const handle = activeName ? await idbGet('folderSlot:'+activeName) : await idbGet('folderHandle');
+    if(!handle) return;
+    folderHandle = handle;
+    activeFolderSlot = activeName;
+    const permission = await handle.queryPermission({ mode:'readwrite' });
+    updateFolderStatus();
+    if(permission === 'granted') await loadFromFolder();
+    await renderFolderSlots();
+  } catch(e){ console.error('Folder restore', e); }
 }
 
 // Auto-save to folder after any DB change
 function autoSaveToFolder(){
   if(folderHandle && FS_SUPPORTED){
-    saveToFolder().catch(()=>{});
+    saveToFolder().catch(e=>console.error('Folder auto-save', e));
   }
 }
 
@@ -483,6 +738,14 @@ function calcProfit(s){
   const r = Number(s.rate) || 0;
   const q = Number(s.qty) || 0;
   return (r - pr) * q;
+}
+
+function salePurchasePrice(s){
+  return Number(s.purchaseRate) || 0;
+}
+
+function saleSellingPrice(s){
+  return Number(s.rate) || 0;
 }
 
 // ==================== LIVE CLOCK ====================
@@ -639,6 +902,7 @@ function applyLang(){
   const shopName = lsGet('ks_shop') || t('hdr_default');
   document.getElementById('hdrBrand').textContent = shopName;
   document.getElementById('splashName').textContent = shopName;
+  applyShopProfile(shopName, lsGet('ks_shop_image') || '');
   document.getElementById('splashSub').textContent = t('splash_sub');
   renderAll();
 }
@@ -653,16 +917,95 @@ document.getElementById('langBtn').addEventListener('click', ()=>{
 function getShopName(){ return lsGet('ks_shop') || ''; }
 function setShopName(n){ lsSet('ks_shop', n); }
 function askShopName(){
-  const name = prompt(t('prompt_shop'), getShopName() || '');
-  if(name && name.trim()){
-    setShopName(name.trim());
-    document.getElementById('hdrBrand').textContent = name.trim();
-    document.getElementById('splashName').textContent = name.trim();
-    toast(name.trim());
+  openShopProfile();
+}
+
+let pendingShopProfileImage = '';
+
+function validShopImage(image){
+  return typeof image === 'string' && image.startsWith('data:image/');
+}
+
+function applyShopProfile(name, image){
+  const shopName = name || t('hdr_default');
+  document.getElementById('hdrBrand').textContent = shopName;
+  document.getElementById('splashName').textContent = shopName;
+  const hdrImage = document.getElementById('hdrShopImage');
+  const hdrDot = document.getElementById('hdrShopDot');
+  if(validShopImage(image)){
+    hdrImage.src = image;
+    hdrImage.style.display = 'block';
+    hdrDot.style.display = 'none';
+  } else {
+    hdrImage.removeAttribute('src');
+    hdrImage.style.display = 'none';
+    hdrDot.style.display = 'block';
   }
 }
-document.getElementById('hdrBrand').addEventListener('click', askShopName);
-document.getElementById('hdrBrand').style.cursor = 'pointer';
+
+function openShopProfile(){
+  document.getElementById('shopProfileName').value = getShopName();
+  const image = lsGet('ks_shop_image') || '';
+  pendingShopProfileImage = validShopImage(image) ? image : '';
+  const preview = document.getElementById('shopProfilePreview');
+  if(pendingShopProfileImage){
+    preview.src = pendingShopProfileImage;
+    preview.style.display = 'block';
+  } else {
+    preview.removeAttribute('src');
+    preview.style.display = 'none';
+  }
+  document.getElementById('shopProfileOverlay').classList.add('show');
+  document.getElementById('shopProfileName').focus();
+}
+
+function closeShopProfile(){
+  document.getElementById('shopProfileOverlay').classList.remove('show');
+}
+
+async function previewShopProfile(e){
+  const file = e.target.files?.[0];
+  if(!file) return;
+  try {
+    pendingShopProfileImage = await resizeStockImage(file);
+    const preview = document.getElementById('shopProfilePreview');
+    preview.src = pendingShopProfileImage;
+    preview.style.display = 'block';
+  } catch(e){
+    pendingShopProfileImage = '';
+    toast('Profile image load nahi hui');
+  }
+}
+
+async function saveShopProfile(){
+  const name = document.getElementById('shopProfileName').value.trim();
+  if(!name) return toast('Store name required');
+  setShopName(name);
+  if(pendingShopProfileImage) lsSet('ks_shop_image', pendingShopProfileImage);
+  else lsSet('ks_shop_image', '');
+  applyShopProfile(name, pendingShopProfileImage);
+  try {
+    await idbSet('shopProfile',{ name, image:pendingShopProfileImage });
+  } catch(e){ console.error('Shop profile save', e); }
+  closeShopProfile();
+  toast('Shop profile saved');
+}
+
+async function restoreShopProfile(){
+  try {
+    const record = await idbGet('shopProfile');
+    const name = record?.name || getShopName();
+    const image = record?.image || lsGet('ks_shop_image') || '';
+    if(record?.name) setShopName(record.name);
+    if(record?.image) lsSet('ks_shop_image', record.image);
+    applyShopProfile(name, image);
+  } catch(e){
+    applyShopProfile(getShopName(), lsGet('ks_shop_image') || '');
+  }
+}
+
+document.getElementById('shopProfileButton').addEventListener('click', openShopProfile);
+document.getElementById('shopProfileButton').style.cursor = 'pointer';
 
 let toastTimer;
 function toast(msg){
@@ -704,7 +1047,6 @@ function salePreview(){
   const stockItem = DB.stock.find(s => s.name.toLowerCase() === itemName);
   const hint = document.getElementById('salePurchaseHint');
   if(stockItem){
-    if(UNIT_TO_BASE[stockItem.unit]) document.getElementById('saleUnit').value = stockItem.unit;
     let purRate = stockItem.purchase || 0;
     if(!sameBase(unit, stockItem.unit)){
       hint.textContent = `⚠️ Unit mismatch: stock ${stockItem.unit}, sale ${unit}`;
@@ -776,10 +1118,10 @@ function renderSale(){
     document.getElementById('todayCount').textContent = day.length + ' ' + t('entries');
     document.getElementById('todayProfit').textContent = t('profit_label') + ': ' + fmt(profit);
     document.getElementById('saleList').innerHTML = day.length
-      ? day.slice().reverse().map(s=>`<div class="list-item"><span>${s.item} <span class="muted">(${s.qty} ${s.unit||''} × ${s.rate})</span></span><span class="${s.pay==='udhaar'?'red':'green'}">${fmt(s.total)} ${s.pay==='udhaar'?'📝':''}</span></div>`).join('')
+      ? day.slice().reverse().map(s=>`<div class="list-item"><span>${escapeHTML(s.item)} <span class="muted">(${escapeHTML(s.qty)} ${escapeHTML(s.unit||'')} × ${escapeHTML(s.rate)})</span></span><span class="${s.pay==='udhaar'?'red':'green'}">${fmt(s.total)} ${s.pay==='udhaar'?'📝':''}</span></div>`).join('')
       : '<div class="muted">'+t('no_sale')+'</div>';
     const names = [...new Set(DB.sales.map(s=>s.item))].slice(-30);
-    document.getElementById('itemSuggestions').innerHTML = names.map(n=>`<option value="${n}">`).join('');
+    document.getElementById('itemSuggestions').innerHTML = names.map(n=>`<option value="${escapeHTML(n)}">`).join('');
     renderStockAlert();
     renderRateTotals();
   } catch(e){ console.error('renderSale', e); }
@@ -789,12 +1131,12 @@ function renderStockAlert(){
   const low = DB.stock.filter(s => s.qty <= s.min);
   const el = document.getElementById('saleStockAlert');
   if(el){
-    if(low.length){ el.innerHTML = t('low_stock_alert') + ': ' + low.map(s=>`<span class="chip" style="background:rgba(239,68,68,.2);color:var(--red)">${s.name} (${s.qty} ${s.unit||''})</span>`).join(' '); el.classList.add('show'); }
+    if(low.length){ el.innerHTML = t('low_stock_alert') + ': ' + low.map(s=>`<span class="chip" style="background:rgba(239,68,68,.2);color:var(--red)">${escapeHTML(s.name)} (${escapeHTML(s.qty)} ${escapeHTML(s.unit||'')})</span>`).join(' '); el.classList.add('show'); }
     else el.classList.remove('show');
   }
   const banner = document.getElementById('stockAlertBanner');
   if(banner){
-    if(low.length){ banner.innerHTML = t('low_stock_alert') + ': ' + low.map(s=>`${s.name} (${s.qty} ${s.unit||''})`).join(', '); banner.classList.add('show'); }
+    if(low.length){ banner.innerHTML = t('low_stock_alert') + ': ' + low.map(s=>`${escapeHTML(s.name)} (${escapeHTML(s.qty)} ${escapeHTML(s.unit||'')})`).join(', '); banner.classList.add('show'); }
     else banner.classList.remove('show');
   }
 }
@@ -851,27 +1193,55 @@ function renderPurchase(){
     document.getElementById('todayPurchase').textContent = fmt(day.reduce((a,b)=>a+b.total,0));
     document.getElementById('todayPurchaseCount').textContent = day.length + ' ' + t('entries');
     document.getElementById('purchaseList').innerHTML = day.length
-      ? day.slice().reverse().map(p=>`<div class="list-item"><span>${p.item} <span class="muted">(${p.qty} ${p.unit||''} × ${p.rate})</span></span><span class="red">${fmt(p.total)}</span></div>`).join('')
+      ? day.slice().reverse().map(p=>`<div class="list-item"><span>${escapeHTML(p.item)} <span class="muted">(${escapeHTML(p.qty)} ${escapeHTML(p.unit||'')} × ${escapeHTML(p.rate)})</span></span><span class="red">${fmt(p.total)}</span></div>`).join('')
       : '<div class="muted">'+t('no_purchase')+'</div>';
     const names = [...new Set(DB.purchases.map(p=>p.item))].slice(-30);
-    document.getElementById('purItemSuggestions').innerHTML = names.map(n=>`<option value="${n}">`).join('');
+    document.getElementById('purItemSuggestions').innerHTML = names.map(n=>`<option value="${escapeHTML(n)}">`).join('');
     renderRateTotals();
   } catch(e){ console.error('renderPurchase', e); }
 }
 
-function addUdhaar(){
+let pendingUdhaarImage = '';
+
+async function previewUdhaarImage(e){
+  const file = e.target.files?.[0];
+  const preview = document.getElementById('udImagePreview');
+  if(!file){
+    pendingUdhaarImage = '';
+    preview.classList.remove('show');
+    preview.removeAttribute('src');
+    return;
+  }
+  try {
+    pendingUdhaarImage = await resizeStockImage(file);
+    preview.src = pendingUdhaarImage;
+    preview.classList.add('show');
+  } catch(e){
+    pendingUdhaarImage = '';
+    preview.classList.remove('show');
+    toast('Customer image load nahi hui');
+  }
+}
+
+async function addUdhaar(){
   try {
     const customer = document.getElementById('udCustomer').value.trim();
     const amount = +document.getElementById('udAmount').value;
     const type = document.getElementById('udType').value;
     const note = document.getElementById('udNote').value.trim();
+    const imageFile = document.getElementById('udImage').files?.[0];
+    const image = imageFile ? await resizeStockImage(imageFile) : pendingUdhaarImage;
     if(!customer || !amount) return toast('Customer + amount required');
-    DB.udhaar.push({ id: uid(), date: today(), customer, amount, type, note });
+    DB.udhaar.push({ id: uid(), date: today(), customer, amount, type, note, image });
     save();
     autoSaveToFolder();
     document.getElementById('udCustomer').value = '';
     document.getElementById('udAmount').value = '';
     document.getElementById('udNote').value = '';
+    document.getElementById('udImage').value = '';
+    document.getElementById('udImagePreview').classList.remove('show');
+    document.getElementById('udImagePreview').removeAttribute('src');
+    pendingUdhaarImage = '';
     renderUdhaar();
     toast(t('udhaar_saved'));
   } catch(e){ console.error(e); toast('Udhaar error'); }
@@ -884,16 +1254,24 @@ function renderUdhaar(){
     const total = Object.values(balances).reduce((a,b)=>a+Math.max(0,b), 0);
     document.getElementById('totalUdhaar').textContent = fmt(total);
     document.getElementById('udhaarCustomers').innerHTML = Object.entries(balances).length
-      ? Object.entries(balances).map(([c,b])=>`
+      ? Object.entries(balances).map(([c,b])=>{
+        const customerRecord = DB.udhaar.find(u=>u.customer===c && u.image?.startsWith('data:image/'));
+        const imageHtml = customerRecord ? `<img class="udhaar-profile-image" src="${customerRecord.image}" alt="${escapeHTML(c)}">` : '';
+        return `
         <div class="list-item">
-          <span>${c}</span>
+          ${imageHtml}
+          <span>${escapeHTML(c)}</span>
           <span class="${b>0?'red':'green'}">${fmt(Math.abs(b))} ${b>0?'📝':'✅'}
-            ${b>0?`<button class="wa" style="width:auto;padding:4px 10px;font-size:11px;margin:0 0 0 8px;border-radius:8px" onclick="waReminder('${c}',${b})">WA</button>`:''}
+            ${b>0?`<button class="wa" style="width:auto;padding:4px 10px;font-size:11px;margin:0 0 0 8px;border-radius:8px" onclick="waReminder('${escapeHTML(c)}',${b})">WA</button>`:''}
           </span>
-        </div>`).join('')
+        </div>`;
+      }).join('')
       : '<div class="muted">'+t('no_udhaar')+'</div>';
     document.getElementById('udhaarList').innerHTML = DB.udhaar.length
-      ? DB.udhaar.slice().reverse().slice(0,30).map(u=>`<div class="list-item"><span>${u.customer} <span class="muted">${u.date}</span></span><span class="${u.type==='diya'?'red':'green'}">${u.type==='diya'?'+':'−'}${fmt(u.amount)}</span></div>`).join('')
+      ? DB.udhaar.slice().reverse().slice(0,30).map(u=>{
+        const imageHtml = u.image?.startsWith('data:image/') ? `<img class="udhaar-profile-image" src="${u.image}" alt="${escapeHTML(u.customer)}">` : '';
+        return `<div class="list-item">${imageHtml}<span>${escapeHTML(u.customer)} <span class="muted">${escapeHTML(u.date)}</span></span><span class="${u.type==='diya'?'red':'green'}">${u.type==='diya'?'+':'−'}${fmt(u.amount)}</span></div>`;
+      }).join('')
       : '<div class="muted">'+t('no_record')+'</div>';
   } catch(e){ console.error('renderUdhaar', e); }
 }
@@ -925,12 +1303,59 @@ function renderKharcha(){
     const day = DB.kharcha.filter(k => k.date === today());
     document.getElementById('todayKharcha').textContent = fmt(day.reduce((a,b)=>a+b.amount,0));
     document.getElementById('kharchaList').innerHTML = DB.kharcha.length
-      ? DB.kharcha.slice().reverse().slice(0,30).map(k=>`<div class="list-item"><span>${k.desc} <span class="muted">${k.date}</span></span><span class="red">${fmt(k.amount)}</span></div>`).join('')
+      ? DB.kharcha.slice().reverse().slice(0,30).map(k=>`<div class="list-item"><span>${escapeHTML(k.desc)} <span class="muted">${escapeHTML(k.date)}</span></span><span class="red">${fmt(k.amount)}</span></div>`).join('')
       : '<div class="muted">'+t('no_kharcha')+'</div>';
   } catch(e){ console.error('renderKharcha', e); }
 }
 
-function addStock(){
+let pendingStockImage = '';
+
+function resizeStockImage(file){
+  return new Promise((resolve,reject)=>{
+    if(!file || !file.type.startsWith('image/')) return reject(new Error('Invalid image'));
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const scale = Math.min(1, 640 / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', .82));
+      };
+      img.onerror = ()=>reject(new Error('Image load failed'));
+      img.src = reader.result;
+    };
+    reader.onerror = ()=>reject(new Error('Image read failed'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function previewStockImage(e){
+  const file = e.target.files?.[0];
+  const preview = document.getElementById('stImagePreview');
+  if(!file){
+    pendingStockImage = '';
+    preview.classList.remove('show');
+    preview.removeAttribute('src');
+    return;
+  }
+  try {
+    pendingStockImage = await resizeStockImage(file);
+    preview.src = pendingStockImage;
+    preview.classList.add('show');
+  } catch(e){
+    pendingStockImage = '';
+    preview.classList.remove('show');
+    toast('Image load nahi hui');
+  }
+}
+
+async function addStock(){
   try {
     const name = document.getElementById('stName').value.trim();
     const qty = +document.getElementById('stQty').value;
@@ -938,6 +1363,8 @@ function addStock(){
     const purchase = +document.getElementById('stPurchase').value || 0;
     const sell = +document.getElementById('stSell').value || 0;
     const min = +document.getElementById('stMin').value || 5;
+    const imageFile = document.getElementById('stImage').files?.[0];
+    const image = imageFile ? await resizeStockImage(imageFile) : pendingStockImage;
     if(!name || !qty) return toast('Item + qty required');
     const ex = DB.stock.find(s => s.name.toLowerCase() === name.toLowerCase());
     if(ex){
@@ -948,9 +1375,10 @@ function addStock(){
       ex.qty += addQty;
       if(purchase) ex.purchase = convertRate(purchase, unit, ex.unit);
       if(sell) ex.sell = convertRate(sell, unit, ex.unit);
+      if(image) ex.image = image;
       ex.min = min;
     } else {
-      DB.stock.push({ id: uid(), name, qty, unit, purchase, sell, min });
+      DB.stock.push({ id: uid(), name, qty, unit, purchase, sell, min, image });
     }
     save();
     autoSaveToFolder();
@@ -958,6 +1386,10 @@ function addStock(){
     document.getElementById('stQty').value = '';
     document.getElementById('stPurchase').value = '';
     document.getElementById('stSell').value = '';
+    document.getElementById('stImage').value = '';
+    document.getElementById('stImagePreview').classList.remove('show');
+    document.getElementById('stImagePreview').removeAttribute('src');
+    pendingStockImage = '';
     renderStock(); renderRateTotals();
     toast(t('stock_added'));
   } catch(e){ console.error(e); toast('Stock error'); }
@@ -992,9 +1424,11 @@ function renderStock(){
         const unit = s.unit || 'piece';
         const margin = (s.sell && s.purchase) ? ((s.sell - s.purchase)/s.purchase*100).toFixed(1) + '%' : '—';
         const stockValue = (s.qty||0) * (s.sell||0);
+        const imageHtml = s.image && s.image.startsWith('data:image/') ? `<img class="stock-image" src="${s.image}" alt="${escapeHTML(s.name)}">` : '';
         return `<div class="list-item">
+          ${imageHtml}
           <div style="flex:1">
-            <div class="${s.qty<=s.min?'low-stock':''}">${s.name}<span class="unit-badge">${unit}</span></div>
+            <div class="${s.qty<=s.min?'low-stock':''}">${escapeHTML(s.name)}<span class="unit-badge">${escapeHTML(unit)}</span></div>
             <div class="muted">Qty: ${s.qty} ${unit} · Pur: ${fmt(s.purchase||0)}/${unit} · Sell: ${fmt(s.sell||0)}/${unit} · Margin: ${margin}</div>
             <div class="muted">Stock value: ${fmt(stockValue)} · Min: ${s.min}</div>
           </div>
@@ -1064,11 +1498,15 @@ function renderReport(){
       ms.forEach(s => { byDay[s.date] = (byDay[s.date]||0) + s.total; });
       const days = Object.keys(byDay).sort().reverse();
       document.getElementById('rDaily').innerHTML = days.length
-        ? days.map(d=>`<div class="list-item"><span>${d}</span><span class="green">${fmt(byDay[d])}</span></div>`).join('')
+        ? days.map(d=>{
+          const daySales = ms.filter(s=>s.date===d).slice().reverse();
+          const detail = daySales.map(s=>`<div class="list-item" style="padding-left:18px"><span>${escapeHTML(s.item)} <span class="muted">(${escapeHTML(s.qty)} ${escapeHTML(s.unit||'')} · Pur: ${fmt(salePurchasePrice(s))}/${escapeHTML(s.unit||'')} · Sell: ${fmt(saleSellingPrice(s))}/${escapeHTML(s.unit||'')})</span></span><span class="${s.pay==='udhaar'?'red':'green'}">${fmt(s.total)}</span></div>`).join('');
+          return `<div class="list-item"><span>${escapeHTML(d)}</span><span class="green">${fmt(byDay[d])}</span></div>${detail}`;
+        }).join('')
         : '<div class="muted">'+t('no_month_sale')+'</div>';
     } else {
       document.getElementById('rDaily').innerHTML = ms.length
-        ? ms.slice().reverse().map(s=>`<div class="list-item"><span>${s.item} <span class="muted">(${s.qty} ${s.unit||''} × ${s.rate})</span></span><span class="${s.pay==='udhaar'?'red':'green'}">${fmt(s.total)}</span></div>`).join('')
+        ? ms.slice().reverse().map(s=>`<div class="list-item"><span>${escapeHTML(s.item)} <span class="muted">(${escapeHTML(s.qty)} ${escapeHTML(s.unit||'')} · Pur: ${fmt(salePurchasePrice(s))}/${escapeHTML(s.unit||'')} · Sell: ${fmt(saleSellingPrice(s))}/${escapeHTML(s.unit||'')})</span></span><span class="${s.pay==='udhaar'?'red':'green'}">${fmt(s.total)}</span></div>`).join('')
         : '<div class="muted">'+t('no_day_sale')+'</div>';
     }
 
@@ -1080,6 +1518,7 @@ function buildReportText(){
   const d = lastReportData;
   if(!d.mode) return 'No report';
   const shop = getShopName() || 'Kiryana Sathi Pro';
+  const saleDetails = d.ms.slice().reverse().map(s=>`• ${s.item}: Pur ${fmt(salePurchasePrice(s))}/${s.unit||''}, Sell ${fmt(saleSellingPrice(s))}/${s.unit||''}, Qty ${s.qty}, Total ${fmt(s.total)}`).join('\n');
   return `📊 *${shop} Report*\n${d.label}\n\n` +
     `🛒 Total Sale: ${fmt(d.sale)}\n` +
     `   💵 Cash: ${fmt(d.cash)}\n` +
@@ -1089,6 +1528,7 @@ function buildReportText(){
     `💸 Kharcha: ${fmt(d.kharcha)}\n` +
     `💰 Net: ${fmt(d.net)}\n` +
     `🧾 Entries: ${d.count}\n\n` +
+    (saleDetails ? `Sale Details:\n${saleDetails}\n\n` : '') +
     `_Generated: ${new Date().toLocaleString('en-PK')}_`;
 }
 
@@ -1103,15 +1543,11 @@ function buildReportHTML(){
   const d = lastReportData;
   if(!d.mode) return '';
   const shop = getShopName() || 'Kiryana Sathi Pro';
-  const rows = d.mode === 'month'
-    ? (()=>{ const byDay={}; d.ms.forEach(s=>{ byDay[s.date]=(byDay[s.date]||0)+s.total; }); return Object.keys(byDay).sort().reverse().map(day=>`<tr><td>${day}</td><td>${fmt(byDay[day])}</td></tr>`).join(''); })()
-    : d.ms.slice().reverse().map(s=>`<tr><td>${s.item}</td><td>${s.qty} ${s.unit||''}</td><td>${s.rate}</td><td>${fmt(s.total)}</td><td>${s.pay}</td></tr>`).join('');
+  const rows = d.ms.slice().reverse().map(s=>`<tr><td>${escapeHTML(s.date)}</td><td>${escapeHTML(s.item)}</td><td>${escapeHTML(s.qty)} ${escapeHTML(s.unit||'')}</td><td>${fmt(salePurchasePrice(s))}/${escapeHTML(s.unit||'')}</td><td>${fmt(saleSellingPrice(s))}/${escapeHTML(s.unit||'')}</td><td>${fmt(s.total)}</td><td>${escapeHTML(s.pay)}</td></tr>`).join('');
 
-  const thead = d.mode === 'month'
-    ? '<tr><th>Date</th><th>Sale</th></tr>'
-    : '<tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th><th>Type</th></tr>';
+  const thead = '<tr><th>Date</th><th>Item</th><th>Qty</th><th>Purchase Price</th><th>Selling Price</th><th>Total</th><th>Type</th></tr>';
 
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${shop} Report</title>
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escapeHTML(shop)} Report</title>
 <style>body{font-family:Georgia,serif;padding:24px;color:#000;background:#fff}
 h1{text-align:center;margin:0 0 4px;font-size:22px}h2{text-align:center;margin:0 0 16px;font-size:13px;color:#555;font-weight:normal}
 table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}
@@ -1122,8 +1558,8 @@ th,td{border:1px solid #333;padding:6px;text-align:left}th{background:#eee}
 .footer{text-align:center;margin-top:20px;font-size:11px;color:#666}
 @media print{body{padding:12px}}</style></head>
 <body>
-<h1>${shop}</h1>
-<h2>${d.label} — ${d.mode === 'month' ? 'Monthly' : 'Daily'} Report</h2>
+<h1>${escapeHTML(shop)}</h1>
+<h2>${escapeHTML(d.label)} — ${d.mode === 'month' ? 'Monthly' : 'Daily'} Report</h2>
 <div class="summary">
   <div><div class="label">Total Sale</div><b>${fmt(d.sale)}</b></div>
   <div><div class="label">Cash Sale</div><b>${fmt(d.cash)}</b></div>
@@ -1134,7 +1570,7 @@ th,td{border:1px solid #333;padding:6px;text-align:left}th{background:#eee}
   <div><div class="label">Net</div><b>${fmt(d.net)}</b></div>
   <div><div class="label">Entries</div><b>${d.count}</b></div>
 </div>
-<table><thead>${thead}</thead><tbody>${rows || '<tr><td colspan="5">No entries</td></tr>'}</tbody></table>
+<table><thead>${thead}</thead><tbody>${rows || '<tr><td colspan="7">No entries</td></tr>'}</tbody></table>
 <div class="footer">Generated: ${new Date().toLocaleString('en-PK')}</div>
 </body></html>`;
 }
@@ -1166,9 +1602,11 @@ function downloadCSV(){
       csv += 'Daily Sales\nDate,Sale\n';
       const byDay = {}; d.ms.forEach(s=>{ byDay[s.date]=(byDay[s.date]||0)+s.total; });
       Object.keys(byDay).sort().reverse().forEach(day=>{ csv += `${day},${byDay[day]}\n`; });
+      csv += '\nSale Detail\nDate,Item,Qty,Unit,Purchase Price,Selling Price,Total,Type,Customer,Profit\n';
+      d.ms.forEach(s=>{ csv += `${s.date},${(s.item||'').replace(/,/g,' ')},${s.qty},${s.unit||''},${salePurchasePrice(s)},${saleSellingPrice(s)},${s.total},${s.pay},${(s.customer||'').replace(/,/g,' ')},${calcProfit(s)}\n`; });
     } else {
-      csv += 'Sale Detail\nItem,Qty,Unit,Rate,Total,Type,Customer,Profit\n';
-      d.ms.forEach(s=>{ csv += `${s.item},${s.qty},${s.unit||''},${s.rate},${s.total},${s.pay},${(s.customer||'').replace(/,/g,' ')},${calcProfit(s)}\n`; });
+      csv += 'Sale Detail\nItem,Qty,Unit,Purchase Price,Selling Price,Total,Type,Customer,Profit\n';
+      d.ms.forEach(s=>{ csv += `${(s.item||'').replace(/,/g,' ')},${s.qty},${s.unit||''},${salePurchasePrice(s)},${saleSellingPrice(s)},${s.total},${s.pay},${(s.customer||'').replace(/,/g,' ')},${calcProfit(s)}\n`; });
     }
     csv += '\nExpenses\nDetail,Amount,Date\n';
     d.mk.forEach(k=>{ csv += `${k.desc.replace(/,/g,' ')},${k.amount},${k.date}\n`; });
@@ -1181,6 +1619,57 @@ function downloadCSV(){
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     toast(t('report_ready'));
   } catch(e){ toast('CSV error'); }
+}
+
+function downloadExcel(){
+  try {
+    const excelValue = value => {
+      if(value === null || value === undefined) return '';
+      if(typeof value === 'number') return `<Data ss:Type="Number">${value}</Data>`;
+      return `<Data ss:Type="String">${escapeHTML(value)}</Data>`;
+    };
+    const excelSheet = (name, rows) => {
+      const body = rows.map(row=>`<Row>${row.map(value=>`<Cell>${excelValue(value)}</Cell>`).join('')}</Row>`).join('');
+      return `<Worksheet ss:Name="${escapeHTML(name)}"><Table>${body}</Table></Worksheet>`;
+    };
+    const sale = DB.sales.reduce((sum,s)=>sum+(Number(s.total)||0),0);
+    const purchase = DB.purchases.reduce((sum,p)=>sum+(Number(p.total)||0),0);
+    const kharcha = DB.kharcha.reduce((sum,k)=>sum+(Number(k.amount)||0),0);
+    const grossProfit = DB.sales.reduce((sum,s)=>sum+calcProfit(s),0);
+    const sheets = [
+      excelSheet('Summary',[
+        ['Kiryana Sathi Pro',getShopName()||''],
+        ['Generated',new Date().toLocaleString('en-PK')],
+        ['Total Sale',sale],
+        ['Total Purchase',purchase],
+        ['Gross Profit',grossProfit],
+        ['Kharcha',kharcha],
+        ['Net',sale-kharcha],
+        ['Sales Entries',DB.sales.length],
+        ['Purchase Entries',DB.purchases.length],
+        ['Udhaar Entries',DB.udhaar.length],
+        ['Kharcha Entries',DB.kharcha.length],
+        ['Stock Items',DB.stock.length]
+      ]),
+      excelSheet('Sales',[['Date','Item','Qty','Unit','Purchase Price','Selling Price','Total','Pay','Customer','Profit'],...DB.sales.map(s=>[s.date,s.item,s.qty,s.unit,salePurchasePrice(s),saleSellingPrice(s),s.total,s.pay,s.customer||'',calcProfit(s)])]),
+      excelSheet('Purchases',[['Date','Item','Qty','Unit','Rate','Total','Supplier'],...DB.purchases.map(p=>[p.date,p.item,p.qty,p.unit,p.rate,p.total,p.supplier||''])]),
+      excelSheet('Udhaar',[['Date','Customer','Amount','Type','Note','Picture'],...DB.udhaar.map(u=>[u.date,u.customer,u.amount,u.type,u.note||'',u.image?'Yes':'No'])]),
+      excelSheet('Kharcha',[['Date','Detail','Amount'],...DB.kharcha.map(k=>[k.date,k.desc,k.amount])]),
+      excelSheet('Stock',[['Name','Qty','Unit','Purchase Rate','Sell Rate','Minimum','Picture'],...DB.stock.map(s=>[s.name,s.qty,s.unit,s.purchase||0,s.sell||0,s.min||0,s.image?'Yes':'No'])])
+    ];
+    const xml = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+${sheets.join('')}
+</Workbook>`;
+    const blob = new Blob([xml],{type:'application/vnd.ms-excel'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `kiryana-data-${today()}.xls`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+    toast('Excel sheet ready');
+  } catch(e){ console.error('Excel export',e); toast('Excel export error'); }
 }
 
 function showOnePageReport(){
@@ -1225,9 +1714,9 @@ function restoreData(e){
     const r = new FileReader();
     r.onload = ()=>{
       try {
-        const d = JSON.parse(r.result);
-        DB.sales = d.sales || []; DB.purchases = d.purchases || [];
-        DB.udhaar = d.udhaar || []; DB.kharcha = d.kharcha || []; DB.stock = d.stock || [];
+        const d = normalizeDB(JSON.parse(r.result));
+        if(!d) throw new Error('Invalid backup');
+        Object.assign(DB, d);
         save(); renderAll();
         toast(t('restored'));
       } catch(err){ toast('Invalid file'); }
@@ -1316,21 +1805,23 @@ function parseVoice(text){
     else if(/\b(bag|bori|theli)\b/.test(lower)) detectedUnit = 'bag';
 
     if(active === 'sale'){
-      const qty = numbers[0] || 1, rate = numbers[1] || 0;
+      const qty = numbers.length ? numbers[0] : 1, rate = numbers[1] ?? 0;
       let item = lower.replace(/\d+(\.\d+)?/g,'').replace(/\b(rate|rupees|rs|kilo|kg|kilogram|gram|gm|litre|liter|ltr|ml|piece|pcs|packet|pkt|dozen|darjan|bottle|box|bag|bori|ka|ki|ke|aur|add|sale|bech)\b/g,'').replace(/\s+/g,' ').trim() || 'Item';
       document.getElementById('saleItem').value = item;
       document.getElementById('saleQty').value = qty;
       document.getElementById('saleUnit').value = detectedUnit;
       document.getElementById('saleRate').value = rate;
       salePreview(); toast(`Voice: ${item} ${qty} ${detectedUnit} @ ${rate}`);
+      if(item && qty && rate) addSale();
     } else if(active === 'purchase'){
-      const qty = numbers[0] || 1, rate = numbers[1] || 0;
+      const qty = numbers.length ? numbers[0] : 1, rate = numbers[1] ?? 0;
       let item = lower.replace(/\d+(\.\d+)?/g,'').replace(/\b(purchase|rate|rupees|rs|kilo|kg|gram|gm|litre|liter|ltr|ml|piece|pcs|packet|pkt|dozen|darjan|bottle|box|bag|ka|ki|ke|add)\b/g,'').replace(/\s+/g,' ').trim() || 'Item';
       document.getElementById('purItem').value = item;
       document.getElementById('purQty').value = qty;
       document.getElementById('purUnit').value = detectedUnit;
       document.getElementById('purRate').value = rate;
       purPreview(); toast(`Voice: ${item} ${qty} ${detectedUnit} @ ${rate}`);
+      if(item && qty && rate) addPurchase();
     } else if(active === 'udhaar'){
       const amount = numbers[0] || 0;
       let customer = lower.replace(/\d+(\.\d+)?/g,'').replace(/\b(udhaar|udhar|diya|mila|wapis|rs|rupees|ka|ki|ke|ko|se)\b/g,'').replace(/\s+/g,' ').trim() || 'Customer';
@@ -1344,14 +1835,17 @@ function parseVoice(text){
       document.getElementById('khDesc').value = desc;
       document.getElementById('khAmount').value = amount;
       toast(`Voice: ${desc} — ${fmt(amount)}`);
+      if(desc && amount) addKharcha();
     } else if(active === 'stock'){
-      const qty = numbers[0] || 0, rate = numbers[1] || 0;
+      const qty = numbers[0] ?? 0, purchaseRate = numbers[1] ?? 0, sellRate = numbers[2] ?? 0;
       let name = lower.replace(/\d+(\.\d+)?/g,'').replace(/\b(stock|item|add|rs|rate|kilo|kg|gram|gm|litre|liter|ltr|ml|piece|pcs|packet|pkt|dozen|darjan|bottle|box|bag|ka|ki|ke|qty)\b/g,'').replace(/\s+/g,' ').trim() || 'Item';
       document.getElementById('stName').value = name;
       document.getElementById('stQty').value = qty;
       document.getElementById('stUnit').value = detectedUnit;
-      document.getElementById('stPurchase').value = rate;
-      toast(`Voice: ${name} — ${qty} ${detectedUnit} @ ${rate}`);
+      document.getElementById('stPurchase').value = purchaseRate;
+      document.getElementById('stSell').value = sellRate;
+      toast(`Voice: ${name} — ${qty} ${detectedUnit} @ ${purchaseRate}`);
+      if(name && qty) addStock();
     }
   } catch(e){ console.error('parseVoice', e); }
 }
@@ -1366,11 +1860,17 @@ function renderAll(){
   try { renderRateTotals(); } catch(e){ console.error(e); }
 }
 
-function initApp(){
+async function initApp(){
   applyTheme(THEME);
   applyLang();
   try { document.getElementById('reportDate').value = today(); } catch(e){}
   updateFolderStatus();
+  await restorePersistentData();
+  await restoreFolderHandle();
+  await renderFolderSlots();
+  await restoreStorageSlots();
+  await restoreShopProfile();
+  await requestPersistentStorage();
   setTimeout(()=>{
     const s = document.getElementById('splash');
     if(s) s.classList.add('hide');
@@ -1424,7 +1924,7 @@ window.addEventListener('appinstalled', () => {
 });
 
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  navigator.serviceWorker.register('./sw.js').catch(e=>console.error('Service worker registration', e));
 }
 
 setTimeout(() => {
