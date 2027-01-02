@@ -96,7 +96,7 @@
   .badge{background:var(--red);color:#fff;font-size:10px;padding:2px 6px;border-radius:10px;margin-left:6px;font-weight:700}
   .toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.95);color:#fff;padding:11px 20px;border-radius:14px;font-size:14px;z-index:100;opacity:0;transition:.3s;pointer-events:none;border:1px solid var(--border);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
   .toast.show{opacity:1}
-  .pwa-install-overlay{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(8px)}
+  .pwa-install-overlay{position:fixed;inset:0;z-index:140;display:none;place-items:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(8px)}
   .pwa-install-overlay.show{display:grid}
   .pwa-install-card{width:min(420px,100%);padding:22px;border-radius:18px;border:1px solid var(--border);background:var(--card2);box-shadow:var(--glow);text-align:center}
   .pwa-install-card h3{margin:0 0 8px;font-size:20px}
@@ -1968,9 +1968,12 @@ function closePWAInstall(){
 async function installPWA(){
   if(!deferredPWAInstall){
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isAndroid = /android/i.test(navigator.userAgent);
     pwaInstallText.textContent = isIOS
       ? 'Safari mein Share button dabayein, phir "Add to Home Screen" chunein.'
-      : 'Chrome/Android mein browser menu ⋮ dabayein, phir "Install app" ya "Add to Home screen" chunein.';
+      : isAndroid
+        ? 'Chrome/Android mein browser menu ⋮ dabayein, phir "Install app" ya "Add to Home screen" chunein.'
+        : 'Browser menu ⋮ / ⋯ dabayein, phir "Install app" ya "Add to Home screen" chunein.';
     pwaInstallButton.textContent = 'Install Instructions';
     return;
   }
@@ -2003,11 +2006,13 @@ setTimeout(() => {
   const ua = navigator.userAgent;
   const isIOS = /iphone|ipad|ipod/i.test(ua);
   const isAndroid = /android/i.test(ua);
-  if(!deferredPWAInstall && (isIOS || isAndroid)){
+  if(!deferredPWAInstall){
     pwaInstallButton.textContent = 'Install Instructions';
     pwaInstallText.textContent = isIOS
       ? 'Safari mein Share button dabayein, phir "Add to Home Screen" chunein.'
-      : 'Chrome/Android mein browser menu ⋮ dabayein, phir "Install app" ya "Add to Home screen" chunein.';
+      : isAndroid
+        ? 'Chrome/Android mein browser menu ⋮ dabayein, phir "Install app" ya "Add to Home screen" chunein.'
+        : 'Browser menu ⋮ / ⋯ dabayein, phir "Install app" ya "Add to Home screen" chunein.';
     showPWAInstall();
   }
 }, 1200);
